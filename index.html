@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Travel Wrapped Maker</title>
+<meta name="description" content="Add your home base and trips, and get your miles, fun stats and shareable story cards.">
+<meta property="og:title" content="Travel Wrapped">
+<meta property="og:description" content="Your year of travel, wrapped. Add your trips and get shareable story cards.">
+<meta name="theme-color" content="#C9F31D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Travel Wrapped">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful year-in-review
+   IDEA a Spotify-style Wrapped story deck, but for miles flown
+   PICTURE the live story cards themselves, regenerated as trips are typed
+   COLOUR deep indigo ground, lime lead, hot pink support, orange accent
+   TYPE Archivo Black display + Inter Tight text
+   LAYOUT laptop: trip builder left, sticky card deck right; phone: header, totals, builder, deck */
+:root{color-scheme:dark;--bg:#160B38;--panel:#22154F;--panel2:#2C1D63;--line:#3D2E7A;--ink:#FFFFFF;--muted:#B9B0DD;--lime:#C9F31D;--pink:#FF5FA2;--orange:#FF7A1A;--blue:#4B3CFF}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 36px);padding-bottom:28px;background:var(--lime);color:#160B38;position:relative;overflow:hidden}
+.hero h1{font:400 clamp(40px,7vw,68px)/1 "Archivo Black",sans-serif;letter-spacing:-.02em;margin:0;max-width:12ch;position:relative}
+.hero p{margin:14px 0 0;font-size:18px;font-weight:500;max-width:46ch;position:relative}
+.hero .rings{position:absolute;right:-90px;top:-70px;width:340px;height:340px;border-radius:50%;border:44px solid var(--pink);box-shadow:inset 0 0 0 44px var(--lime),inset 0 0 0 90px var(--orange)}
+.wrap{max-width:1240px;margin:0 auto}
+.layout{display:grid;gap:28px;padding-block:28px 56px}
+@media(min-width:960px){.layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.deckcol{position:sticky;top:16px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px}
+h2{font:400 26px/1.1 "Archivo Black",sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+label.f{display:block;font-weight:600;font-size:14px;color:var(--muted);margin-bottom:6px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;margin-bottom:14px}
+input[type=text],input[type=number]{width:100%;font:500 16px "Inter Tight",sans-serif;color:var(--ink);background:#120930;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+input:focus{border-color:var(--lime)}
+.combo{position:relative}
+.combo ul{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:6px;list-style:none;background:#fff;color:#160B38;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35);max-height:300px;overflow:auto}
+.combo li{padding:9px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.combo li[aria-selected=true],.combo li:hover{background:#EFE9FF}
+.combo li b{font-weight:700}
+.combo li span{color:#6A5FA0;white-space:nowrap;font-size:14px}
+.combo li.none{cursor:default;color:#6A5FA0}
+.trip{background:var(--panel2);border-radius:18px;padding:16px;margin-top:14px}
+.trip-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.tnum{font:400 18px "Archivo Black",sans-serif;margin-right:auto}
+.seg{display:inline-flex;background:#120930;border-radius:999px;padding:3px}
+.seg button{font:600 14px "Inter Tight",sans-serif;color:var(--muted);background:none;border:0;border-radius:999px;padding:7px 12px;cursor:pointer;min-height:34px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#160B38}
+.seg button[data-tag=work][aria-pressed=true]{background:var(--orange)}
+.seg button[data-tag=personal][aria-pressed=true]{background:var(--pink)}
+.icon{background:none;border:0;color:var(--muted);font:600 22px/1 "Inter Tight";width:36px;height:36px;border-radius:10px;cursor:pointer}
+.icon:hover{background:#120930;color:var(--ink)}
+.route{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px dotted var(--line);margin-left:7px}
+.route li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin-bottom:8px}
+.route li::before{content:"";position:absolute;left:-27px;top:50%;width:13px;height:13px;margin-top:-7px;border-radius:50%;background:var(--bg);border:3px solid var(--lime)}
+.route li.home::before{background:var(--lime)}
+.homechip{font-weight:600;padding:9px 0;color:var(--muted)}
+.homechip b{color:var(--ink)}
+.leg{font-size:14px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.addstop{grid-column:1/-1;justify-self:start;background:none;border:1.5px dashed var(--line);color:var(--muted);font:600 14px "Inter Tight";border-radius:10px;padding:8px 12px;cursor:pointer}
+.addstop:hover{color:var(--ink);border-color:var(--muted)}
+.back{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+.back input{width:20px;height:20px;accent-color:var(--lime)}
+.trip-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.trip-foot b{font:400 22px "Archivo Black";color:var(--ink);font-variant-numeric:tabular-nums}
+.btn{font:700 16px "Inter Tight",sans-serif;border:0;border-radius:999px;padding:13px 20px;cursor:pointer;min-height:46px}
+.btn.lime{background:var(--lime);color:#160B38}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+.addtrip{display:flex;align-items:center;gap:16px;width:100%;margin-top:14px;padding:18px;background:none;border:2.5px dashed var(--lime);border-radius:18px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.addtrip:hover{background:rgba(201,243,29,.08)}
+.addtrip .plus{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--lime);color:#160B38;display:grid;place-items:center;font:400 34px/1 "Archivo Black"}
+.addtrip b{display:block;font:400 20px/1.2 "Archivo Black"}
+.addtrip small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.example{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#3A1E5E;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.example button{margin-left:auto;background:var(--pink);color:#160B38;border:0;border-radius:999px;font:700 14px "Inter Tight";padding:7px 12px;cursor:pointer;white-space:nowrap}
+.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.totals div{background:var(--panel2);border-radius:14px;padding:10px 12px}
+.totals span{display:block;font-size:13px;color:var(--muted)}
+.totals b{font:400 clamp(18px,2.2vw,26px)/1.15 "Archivo Black";font-variant-numeric:tabular-nums;white-space:nowrap}
+.deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.deck figure{margin:0;flex:0 0 auto;width:min(62vw,250px);scroll-snap-align:center}
+.deck img{display:block;width:100%;aspect-ratio:9/16;border-radius:16px;background:var(--panel2);-webkit-touch-callout:default}
+.deck figcaption{font-size:13px;color:var(--muted);margin-top:6px;text-align:center}
+.decknav{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.decknav .count{margin-right:auto;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.toast{font-size:14px;color:var(--lime);min-height:20px;margin-top:8px}
+@media(max-width:600px){.totals{grid-template-columns:repeat(2,minmax(0,1fr))}.route li{grid-template-columns:minmax(0,1fr) auto}.route li .leg{grid-column:1;grid-row:2;margin-top:-4px}.hero .rings{width:220px;height:220px;right:-110px;top:-60px;border-width:30px}}
+
+.mbar{display:none}
+.viewer{position:fixed;inset:0;z-index:100;display:grid;place-items:center}
+.viewer img{max-width:100vw;max-height:100dvh;width:auto;height:100dvh;object-fit:contain;display:block}
+.vbar{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px));color:#fff;font-weight:600;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.6);transition:opacity .2s}
+.vbar.top{top:0;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.vbar.bottom{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.vbar button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:600 28px/1 "Inter Tight",sans-serif;cursor:pointer}
+.vbar span{text-align:center}
+.viewer.clean .vbar{opacity:0;pointer-events:none}
+@media(max-width:959px){.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;gap:12px;background:var(--lime);color:#160B38;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px))}.mbar b{font:400 22px "Archivo Black";font-variant-numeric:tabular-nums}.mbar span{font-weight:600}.mbar a{margin-left:auto;background:#160B38;color:var(--lime);font-weight:700;text-decoration:none;border-radius:999px;padding:9px 14px}main{padding-bottom:80px}}
+@media(prefers-reduced-motion:no-preference){.deck{scroll-behavior:smooth}}
+</style>
+
+</head><body>
+<header class="hero band">
+  <div class="rings" aria-hidden="true"></div>
+  <div class="wrap">
+    <h1>Travel Wrapped</h1>
+    <p>Add your home base and every trip you took this year. Your miles, stats and shareable story cards build themselves as you go.</p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap layout">
+    <section class="panel" id="builder" aria-labelledby="b-h">
+      <h2 id="b-h">Your trips</h2>
+      <p class="sub">Start from home, add each place you went in order, and we'll bring you back. Multi-city trips just get more stops.</p>
+      <div class="example" id="exampleBar"><span>Here’s a sample trip, Charlotte to San Diego. Change it to your own, or clear it.</span><button type="button" id="clearEx">Clear sample</button></div>
+      <div class="row2">
+        <div><label class="f" for="name">Your first name</label><input type="text" id="name" autocomplete="given-name" placeholder="e.g. Sam"></div>
+        <div><label class="f" for="year">Year</label><input type="number" id="year" inputmode="numeric" min="2000" max="2100"></div>
+      </div>
+      <label class="f" for="home">Home base</label>
+      <div class="combo" id="homeCombo"></div>
+      <div id="trips"></div>
+      <button type="button" class="addtrip" id="addTrip"><span class="plus" aria-hidden="true">+</span><span><b>Add another trip</b><small>Add as many as you took this year</small></span></button>
+      <p class="note">Search by city or airport code. If your town isn't listed, pick the nearest big airport. Miles are straight-line distances between stops, so connecting flights add a little more in real life.</p>
+    </section>
+
+    <section class="deckcol" aria-labelledby="d-h">
+      <div class="panel">
+        <h2 id="d-h">Your Wrapped</h2>
+        <p class="sub" id="deckSub">Tap a card to open it full screen and screenshot it.</p>
+        <div class="totals" id="totals">
+          <div><span>Miles</span><b id="t-miles">0</b></div>
+          <div><span>Trips</span><b id="t-trips">0</b></div>
+          <div><span>Flights</span><b id="t-flights">0</b></div>
+          <div><span>Avg trip (mi)</span><b id="t-avg">0</b></div>
+        </div>
+        <div class="deck" id="deck" tabindex="0" aria-label="Story cards"></div>
+        <div class="decknav">
+          <span class="count" id="deckCount">Card 1 of 9</span>
+          <button type="button" class="btn ghost" id="prev" aria-label="Previous card">‹</button>
+          <button type="button" class="btn ghost" id="next" aria-label="Next card">›</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn lime" id="viewBtn">Open full screen</button>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+        <p class="note">Tap any card to open it full screen, then take a screenshot. Swipe to move between cards.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Full-screen card" tabindex="-1">
+  <img id="vimg" alt="">
+  <div class="vbar top"><span id="vcount">1 / 9</span><button type="button" id="vclose" aria-label="Close">×</button></div>
+  <div class="vbar bottom"><button type="button" id="vprev" aria-label="Previous card">‹</button><span>Screenshot now · tap the card to hide buttons</span><button type="button" id="vnext" aria-label="Next card">›</button></div>
+</div>
+
+<div class="mbar" aria-live="polite"><b id="m-miles">0 mi</b><span id="m-trips">0 trips</span><a href="#d-h">See my cards</a></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const AIRPORTS=`ATL|Atlanta, GA|USA|33.64|-84.43
+BOS|Boston, MA|USA|42.36|-71.01
+BWI|Baltimore, MD|USA|39.18|-76.67
+DCA|Washington DC (Reagan)|USA|38.85|-77.04
+IAD|Washington DC (Dulles)|USA|38.95|-77.46
+JFK|New York, NY (JFK)|USA|40.64|-73.78
+LGA|New York, NY (LaGuardia)|USA|40.78|-73.87
+EWR|Newark, NJ|USA|40.69|-74.17
+PHL|Philadelphia, PA|USA|39.87|-75.24
+PIT|Pittsburgh, PA|USA|40.49|-80.23
+CLT|Charlotte, NC|USA|35.21|-80.94
+RDU|Raleigh-Durham, NC|USA|35.88|-78.79
+ILM|Wilmington, NC|USA|34.27|-77.90
+GSO|Greensboro, NC|USA|36.10|-79.94
+AVL|Asheville, NC|USA|35.44|-82.54
+OAJ|Jacksonville, NC|USA|34.83|-77.61
+CHS|Charleston, SC|USA|32.90|-80.04
+MYR|Myrtle Beach, SC|USA|33.68|-78.93
+GSP|Greenville, SC|USA|34.90|-82.22
+CAE|Columbia, SC|USA|33.94|-81.12
+SAV|Savannah, GA|USA|32.13|-81.20
+ORF|Norfolk, VA|USA|36.89|-76.20
+RIC|Richmond, VA|USA|37.51|-77.32
+MIA|Miami, FL|USA|25.80|-80.29
+FLL|Fort Lauderdale, FL|USA|26.07|-80.15
+PBI|West Palm Beach, FL|USA|26.68|-80.10
+MCO|Orlando, FL|USA|28.43|-81.31
+TPA|Tampa, FL|USA|27.98|-82.53
+RSW|Fort Myers, FL|USA|26.54|-81.76
+SRQ|Sarasota, FL|USA|27.40|-82.55
+JAX|Jacksonville, FL|USA|30.49|-81.69
+TLH|Tallahassee, FL|USA|30.40|-84.35
+PNS|Pensacola, FL|USA|30.47|-87.19
+VPS|Destin, FL|USA|30.48|-86.53
+ECP|Panama City Beach, FL|USA|30.36|-85.80
+EYW|Key West, FL|USA|24.56|-81.76
+BNA|Nashville, TN|USA|36.12|-86.68
+MEM|Memphis, TN|USA|35.04|-89.98
+TYS|Knoxville, TN|USA|35.81|-83.99
+CHA|Chattanooga, TN|USA|35.04|-85.20
+BHM|Birmingham, AL|USA|33.56|-86.75
+HSV|Huntsville, AL|USA|34.64|-86.77
+MOB|Mobile, AL|USA|30.69|-88.24
+JAN|Jackson, MS|USA|32.31|-90.08
+MSY|New Orleans, LA|USA|29.99|-90.26
+BTR|Baton Rouge, LA|USA|30.53|-91.15
+SDF|Louisville, KY|USA|38.17|-85.74
+LEX|Lexington, KY|USA|38.04|-84.61
+CVG|Cincinnati, OH|USA|39.05|-84.67
+CMH|Columbus, OH|USA|40.00|-82.89
+CLE|Cleveland, OH|USA|41.41|-81.85
+DTW|Detroit, MI|USA|42.21|-83.35
+GRR|Grand Rapids, MI|USA|42.88|-85.52
+IND|Indianapolis, IN|USA|39.72|-86.29
+ORD|Chicago, IL (O'Hare)|USA|41.98|-87.90
+MDW|Chicago, IL (Midway)|USA|41.79|-87.75
+MKE|Milwaukee, WI|USA|42.95|-87.90
+MSN|Madison, WI|USA|43.14|-89.34
+MSP|Minneapolis, MN|USA|44.88|-93.22
+DSM|Des Moines, IA|USA|41.53|-93.66
+OMA|Omaha, NE|USA|41.30|-95.89
+MCI|Kansas City, MO|USA|39.30|-94.71
+STL|St. Louis, MO|USA|38.75|-90.37
+ICT|Wichita, KS|USA|37.65|-97.43
+OKC|Oklahoma City, OK|USA|35.39|-97.60
+TUL|Tulsa, OK|USA|36.20|-95.89
+LIT|Little Rock, AR|USA|34.73|-92.22
+XNA|Bentonville, AR|USA|36.28|-94.31
+FAR|Fargo, ND|USA|46.92|-96.82
+FSD|Sioux Falls, SD|USA|43.58|-96.74
+DFW|Dallas-Fort Worth, TX|USA|32.90|-97.04
+DAL|Dallas, TX (Love Field)|USA|32.85|-96.85
+IAH|Houston, TX (Bush)|USA|29.98|-95.34
+HOU|Houston, TX (Hobby)|USA|29.65|-95.28
+AUS|Austin, TX|USA|30.19|-97.67
+SAT|San Antonio, TX|USA|29.53|-98.47
+ELP|El Paso, TX|USA|31.81|-106.38
+CRP|Corpus Christi, TX|USA|27.77|-97.50
+LBB|Lubbock, TX|USA|33.66|-101.82
+MAF|Midland, TX|USA|31.94|-102.20
+DEN|Denver, CO|USA|39.86|-104.67
+COS|Colorado Springs, CO|USA|38.81|-104.70
+ASE|Aspen, CO|USA|39.22|-106.87
+EGE|Vail, CO|USA|39.64|-106.92
+SLC|Salt Lake City, UT|USA|40.79|-111.98
+BOI|Boise, ID|USA|43.56|-116.22
+JAC|Jackson Hole, WY|USA|43.61|-110.74
+BZN|Bozeman, MT|USA|45.78|-111.15
+MSO|Missoula, MT|USA|46.92|-114.09
+ABQ|Albuquerque, NM|USA|35.04|-106.61
+SAF|Santa Fe, NM|USA|35.62|-106.09
+PHX|Phoenix, AZ|USA|33.43|-112.01
+AZA|Mesa / Gilbert, AZ|USA|33.31|-111.66
+TUS|Tucson, AZ|USA|32.12|-110.94
+FLG|Flagstaff, AZ|USA|35.14|-111.67
+LAS|Las Vegas, NV|USA|36.08|-115.15
+RNO|Reno / Lake Tahoe, NV|USA|39.50|-119.77
+LAX|Los Angeles, CA|USA|33.94|-118.41
+BUR|Burbank, CA|USA|34.20|-118.36
+LGB|Long Beach, CA|USA|33.82|-118.15
+SNA|Orange County, CA|USA|33.68|-117.87
+ONT|Ontario, CA|USA|34.06|-117.60
+PSP|Palm Springs, CA|USA|33.83|-116.51
+SAN|San Diego, CA|USA|32.73|-117.19
+SBA|Santa Barbara, CA|USA|34.43|-119.84
+SBP|San Luis Obispo, CA|USA|35.24|-120.64
+MRY|Monterey, CA|USA|36.59|-121.84
+SJC|San Jose, CA|USA|37.36|-121.93
+SFO|San Francisco, CA|USA|37.62|-122.38
+OAK|Oakland, CA|USA|37.72|-122.22
+SMF|Sacramento, CA|USA|38.70|-121.59
+FAT|Fresno, CA|USA|36.78|-119.72
+STS|Santa Rosa / Sonoma, CA|USA|38.51|-122.81
+PDX|Portland, OR|USA|45.59|-122.60
+EUG|Eugene, OR|USA|44.12|-123.22
+RDM|Bend, OR|USA|44.25|-121.15
+SEA|Seattle, WA|USA|47.45|-122.31
+GEG|Spokane, WA|USA|47.62|-117.53
+ANC|Anchorage, AK|USA|61.17|-149.99
+FAI|Fairbanks, AK|USA|64.82|-147.86
+JNU|Juneau, AK|USA|58.35|-134.58
+HNL|Honolulu / Oahu, HI|USA|21.32|-157.92
+OGG|Maui, HI|USA|20.90|-156.43
+KOA|Kona, Big Island, HI|USA|19.74|-156.05
+ITO|Hilo, Big Island, HI|USA|19.72|-155.05
+LIH|Kauai, HI|USA|21.98|-159.34
+BDL|Hartford, CT|USA|41.94|-72.68
+PVD|Providence, RI|USA|41.73|-71.43
+ACK|Nantucket, MA|USA|41.25|-70.06
+MVY|Martha's Vineyard, MA|USA|41.39|-70.61
+PWM|Portland, ME|USA|43.65|-70.31
+BTV|Burlington, VT|USA|44.47|-73.15
+MHT|Manchester, NH|USA|42.93|-71.44
+ALB|Albany, NY|USA|42.75|-73.80
+BUF|Buffalo, NY|USA|42.94|-78.73
+ROC|Rochester, NY|USA|43.12|-77.67
+SYR|Syracuse, NY|USA|43.11|-76.11
+ISP|Long Island, NY|USA|40.80|-73.10
+HPN|Westchester, NY|USA|41.07|-73.71
+ACY|Atlantic City, NJ|USA|39.46|-74.58
+SJU|San Juan, Puerto Rico|Puerto Rico|18.44|-66.00
+STT|St. Thomas, USVI|US Virgin Islands|18.34|-64.97
+STX|St. Croix, USVI|US Virgin Islands|17.70|-64.80
+GUM|Guam|Guam|13.48|144.80
+YYZ|Toronto, ON|Canada|43.68|-79.63
+YUL|Montreal, QC|Canada|45.47|-73.74
+YQB|Quebec City, QC|Canada|46.79|-71.39
+YOW|Ottawa, ON|Canada|45.32|-75.67
+YVR|Vancouver, BC|Canada|49.19|-123.18
+YYJ|Victoria, BC|Canada|48.65|-123.43
+YYC|Calgary, AB|Canada|51.13|-114.01
+YEG|Edmonton, AB|Canada|53.31|-113.58
+YWG|Winnipeg, MB|Canada|49.91|-97.24
+YHZ|Halifax, NS|Canada|44.88|-63.51
+YYT|St. John's, NL|Canada|47.62|-52.75
+YXE|Saskatoon, SK|Canada|52.17|-106.70
+MEX|Mexico City|Mexico|19.44|-99.07
+CUN|Cancún|Mexico|21.04|-86.87
+SJD|Los Cabos|Mexico|23.15|-109.72
+PVR|Puerto Vallarta|Mexico|20.68|-105.25
+GDL|Guadalajara|Mexico|20.52|-103.31
+MTY|Monterrey|Mexico|25.78|-100.11
+TIJ|Tijuana|Mexico|32.54|-116.97
+OAX|Oaxaca|Mexico|17.00|-96.73
+MID|Mérida|Mexico|20.94|-89.66
+ZIH|Ixtapa / Zihuatanejo|Mexico|17.60|-101.46
+ACA|Acapulco|Mexico|16.76|-99.75
+MZT|Mazatlán|Mexico|23.16|-106.27
+BJX|León / San Miguel de Allende|Mexico|20.99|-101.48
+LAP|La Paz|Mexico|24.07|-110.36
+NAS|Nassau|Bahamas|25.04|-77.47
+MBJ|Montego Bay|Jamaica|18.50|-77.91
+KIN|Kingston|Jamaica|17.94|-76.79
+PUJ|Punta Cana|Dominican Republic|18.57|-68.36
+SDQ|Santo Domingo|Dominican Republic|18.43|-69.67
+HAV|Havana|Cuba|22.99|-82.41
+AUA|Aruba|Aruba|12.50|-70.02
+CUR|Curaçao|Curaçao|12.19|-68.96
+GCM|Grand Cayman|Cayman Islands|19.29|-81.36
+SXM|St. Maarten|Sint Maarten|18.04|-63.11
+ANU|Antigua|Antigua and Barbuda|17.14|-61.79
+BGI|Barbados|Barbados|13.07|-59.49
+UVF|St. Lucia|St. Lucia|13.73|-60.95
+POS|Trinidad|Trinidad and Tobago|10.60|-61.34
+PLS|Turks and Caicos|Turks and Caicos|21.77|-72.27
+BDA|Bermuda|Bermuda|32.36|-64.68
+BZE|Belize City|Belize|17.54|-88.31
+GUA|Guatemala City|Guatemala|14.58|-90.53
+SAL|San Salvador|El Salvador|13.44|-89.06
+RTB|Roatán|Honduras|16.32|-86.52
+SAP|San Pedro Sula|Honduras|15.45|-87.92
+MGA|Managua|Nicaragua|12.14|-86.17
+SJO|San José|Costa Rica|9.99|-84.21
+LIR|Liberia / Guanacaste|Costa Rica|10.59|-85.54
+PTY|Panama City|Panama|9.07|-79.38
+BOG|Bogotá|Colombia|4.70|-74.15
+MDE|Medellín|Colombia|6.16|-75.42
+CTG|Cartagena|Colombia|10.44|-75.51
+UIO|Quito|Ecuador|-0.13|-78.36
+GYE|Guayaquil|Ecuador|-2.16|-79.88
+GPS|Galápagos|Ecuador|-0.45|-90.27
+LIM|Lima|Peru|-12.02|-77.11
+CUZ|Cusco|Peru|-13.54|-71.94
+CCS|Caracas|Venezuela|10.60|-66.99
+LPB|La Paz|Bolivia|-16.51|-68.19
+SCL|Santiago|Chile|-33.39|-70.79
+PUQ|Punta Arenas|Chile|-53.00|-70.85
+EZE|Buenos Aires|Argentina|-34.82|-58.54
+MDZ|Mendoza|Argentina|-32.83|-68.79
+BRC|Bariloche|Argentina|-41.15|-71.16
+USH|Ushuaia|Argentina|-54.84|-68.30
+MVD|Montevideo|Uruguay|-34.84|-56.03
+ASU|Asunción|Paraguay|-25.24|-57.52
+GRU|São Paulo|Brazil|-23.43|-46.47
+GIG|Rio de Janeiro|Brazil|-22.81|-43.25
+BSB|Brasília|Brazil|-15.87|-47.92
+SSA|Salvador|Brazil|-12.91|-38.33
+REC|Recife|Brazil|-8.13|-34.92
+FOR|Fortaleza|Brazil|-3.78|-38.53
+MAO|Manaus|Brazil|-3.04|-60.05
+FLN|Florianópolis|Brazil|-27.67|-48.55
+IGU|Iguazú Falls|Brazil|-25.60|-54.49
+LHR|London (Heathrow)|United Kingdom|51.47|-0.45
+LGW|London (Gatwick)|United Kingdom|51.15|-0.18
+MAN|Manchester|United Kingdom|53.35|-2.27
+EDI|Edinburgh|United Kingdom|55.95|-3.37
+GLA|Glasgow|United Kingdom|55.87|-4.43
+BFS|Belfast|United Kingdom|54.66|-6.22
+DUB|Dublin|Ireland|53.42|-6.27
+SNN|Shannon|Ireland|52.70|-8.92
+CDG|Paris|France|49.01|2.55
+NCE|Nice|France|43.66|7.21
+LYS|Lyon|France|45.73|5.08
+MRS|Marseille|France|43.44|5.22
+BOD|Bordeaux|France|44.83|-0.72
+AMS|Amsterdam|Netherlands|52.31|4.76
+BRU|Brussels|Belgium|50.90|4.48
+FRA|Frankfurt|Germany|50.04|8.56
+MUC|Munich|Germany|48.35|11.79
+BER|Berlin|Germany|52.37|13.50
+HAM|Hamburg|Germany|53.63|9.99
+DUS|Düsseldorf|Germany|51.29|6.77
+ZRH|Zurich|Switzerland|47.46|8.55
+GVA|Geneva|Switzerland|46.24|6.11
+VIE|Vienna|Austria|48.11|16.57
+PRG|Prague|Czechia|50.10|14.26
+BUD|Budapest|Hungary|47.44|19.26
+WAW|Warsaw|Poland|52.17|20.97
+KRK|Kraków|Poland|50.08|19.78
+CPH|Copenhagen|Denmark|55.62|12.66
+ARN|Stockholm|Sweden|59.65|17.92
+OSL|Oslo|Norway|60.19|11.10
+BGO|Bergen|Norway|60.29|5.22
+HEL|Helsinki|Finland|60.32|24.96
+KEF|Reykjavík|Iceland|63.99|-22.62
+MAD|Madrid|Spain|40.47|-3.56
+BCN|Barcelona|Spain|41.30|2.08
+AGP|Málaga|Spain|36.67|-4.50
+SVQ|Seville|Spain|37.42|-5.89
+PMI|Mallorca|Spain|39.55|2.74
+IBZ|Ibiza|Spain|38.87|1.37
+LIS|Lisbon|Portugal|38.77|-9.13
+OPO|Porto|Portugal|41.24|-8.68
+FAO|Faro|Portugal|37.01|-7.97
+FCO|Rome|Italy|41.80|12.25
+MXP|Milan|Italy|45.63|8.72
+VCE|Venice|Italy|45.51|12.35
+FLR|Florence|Italy|43.81|11.20
+NAP|Naples|Italy|40.88|14.29
+PSA|Pisa|Italy|43.68|10.39
+CTA|Catania, Sicily|Italy|37.47|15.07
+ATH|Athens|Greece|37.94|23.94
+JTR|Santorini|Greece|36.40|25.48
+JMK|Mykonos|Greece|37.44|25.35
+HER|Crete (Heraklion)|Greece|35.34|25.18
+DBV|Dubrovnik|Croatia|42.56|18.27
+SPU|Split|Croatia|43.54|16.30
+IST|Istanbul|Turkey|41.26|28.74
+OTP|Bucharest|Romania|44.57|26.09
+MLA|Malta|Malta|35.86|14.48
+DXB|Dubai|UAE|25.25|55.36
+AUH|Abu Dhabi|UAE|24.43|54.65
+DOH|Doha|Qatar|25.27|51.61
+TLV|Tel Aviv|Israel|32.01|34.89
+AMM|Amman|Jordan|31.72|35.99
+RUH|Riyadh|Saudi Arabia|24.96|46.70
+CAI|Cairo|Egypt|30.12|31.41
+RAK|Marrakech|Morocco|31.61|-8.04
+CMN|Casablanca|Morocco|33.37|-7.59
+JNB|Johannesburg|South Africa|-26.14|28.25
+CPT|Cape Town|South Africa|-33.97|18.60
+NBO|Nairobi|Kenya|-1.32|36.93
+ADD|Addis Ababa|Ethiopia|8.98|38.80
+LOS|Lagos|Nigeria|6.58|3.32
+ACC|Accra|Ghana|5.61|-0.17
+DSS|Dakar|Senegal|14.67|-17.07
+JRO|Kilimanjaro|Tanzania|-3.43|37.07
+ZNZ|Zanzibar|Tanzania|-6.22|39.22
+KGL|Kigali|Rwanda|-1.97|30.14
+SEZ|Seychelles|Seychelles|-4.67|55.52
+MRU|Mauritius|Mauritius|-20.43|57.68
+DEL|Delhi|India|28.56|77.10
+BOM|Mumbai|India|19.09|72.87
+BLR|Bengaluru|India|13.20|77.71
+GOI|Goa|India|15.38|73.83
+MLE|Maldives|Maldives|4.19|73.53
+CMB|Colombo|Sri Lanka|7.18|79.88
+KTM|Kathmandu|Nepal|27.70|85.36
+BKK|Bangkok|Thailand|13.69|100.75
+HKT|Phuket|Thailand|8.11|98.32
+CNX|Chiang Mai|Thailand|18.77|98.96
+USM|Koh Samui|Thailand|9.55|100.06
+SIN|Singapore|Singapore|1.36|103.99
+KUL|Kuala Lumpur|Malaysia|2.75|101.71
+DPS|Bali|Indonesia|-8.75|115.17
+CGK|Jakarta|Indonesia|-6.13|106.66
+MNL|Manila|Philippines|14.51|121.02
+CEB|Cebu|Philippines|10.31|123.98
+SGN|Ho Chi Minh City|Vietnam|10.82|106.65
+HAN|Hanoi|Vietnam|21.22|105.81
+DAD|Da Nang|Vietnam|16.04|108.20
+REP|Siem Reap|Cambodia|13.41|103.81
+HKG|Hong Kong|Hong Kong|22.31|113.92
+MFM|Macau|Macau|22.15|113.59
+TPE|Taipei|Taiwan|25.08|121.23
+PEK|Beijing|China|40.08|116.58
+PVG|Shanghai|China|31.14|121.81
+CAN|Guangzhou|China|23.39|113.30
+CTU|Chengdu|China|30.58|103.95
+NRT|Tokyo (Narita)|Japan|35.77|140.39
+HND|Tokyo (Haneda)|Japan|35.55|139.78
+KIX|Osaka|Japan|34.43|135.24
+ITM|Osaka (Itami)|Japan|34.79|135.44
+NGO|Nagoya|Japan|34.86|136.81
+FUK|Fukuoka|Japan|33.59|130.45
+CTS|Sapporo|Japan|42.78|141.69
+OKA|Okinawa|Japan|26.20|127.65
+ICN|Seoul|South Korea|37.46|126.44
+PUS|Busan|South Korea|35.18|128.94
+SYD|Sydney|Australia|-33.94|151.18
+MEL|Melbourne|Australia|-37.67|144.84
+BNE|Brisbane|Australia|-27.38|153.12
+OOL|Gold Coast|Australia|-28.16|153.50
+CNS|Cairns|Australia|-16.88|145.75
+PER|Perth|Australia|-31.94|115.97
+ADL|Adelaide|Australia|-34.94|138.53
+HBA|Hobart|Australia|-42.84|147.51
+DRW|Darwin|Australia|-12.41|130.88
+AKL|Auckland|New Zealand|-37.01|174.79
+WLG|Wellington|New Zealand|-41.33|174.81
+CHC|Christchurch|New Zealand|-43.49|172.53
+ZQN|Queenstown|New Zealand|-45.02|168.74
+NAN|Nadi|Fiji|-17.76|177.44
+PPT|Tahiti|French Polynesia|-17.55|-149.61
+BOB|Bora Bora|French Polynesia|-16.44|-151.75
+RAR|Rarotonga|Cook Islands|-21.20|-159.81
+APW|Samoa|Samoa|-13.83|-172.01`;
+const LAND=[
+[[[-166,68.9],[-163,69.6],[-160,70.6],[-156.8,71.3],[-152,70.8],[-146,70.2],[-141,69.6],[-136,68.9],[-133,69.5],[-128,70.3],[-124.5,69.4],[-120,69.4],[-115,67.8],[-108,68.2],[-104,68],[-96.5,67.8],[-94,71.8],[-90,68.5],[-86,66.6],[-90.8,63.8],[-94.8,61],[-94.2,58.8],[-92.5,57.2],[-88,56.6],[-85,55.3],
+[-82.2,52.9],[-78.9,52],[-76.8,56],[-77,58],[-78.2,60.8],[-77.5,62.5],[-73,62.2],[-70,61],[-68,58.5],[-64.5,60.3],[-61.8,57.5],[-60,55.8],[-57.4,54.5],[-55.7,52.4],[-57.1,51.4],[-60,50.2],[-66,50.2],[-68.5,49.2],[-64.5,48.8],[-61.5,45.8],[-60.4,47],[-60,45.9],[-63.6,44.6],[-66.1,43.8],[-66,45.2],
+[-67,44.8],[-70.2,43.7],[-70.7,42.6],[-70,41.8],[-70.7,41.5],[-72,41],[-74,40.5],[-74.9,38.9],[-75,38.8],[-75.9,36.9],[-75.5,35.2],[-76.5,34.7],[-77.9,33.9],[-79.9,32.8],[-81.1,32],[-81.4,30.4],[-80.6,28.4],[-80.1,25.8],[-80.4,25.2],[-81.2,25.2],[-81.9,26.4],[-82.8,28],[-84,30],[-85.3,29.7],[-86.5,30.4],
+[-88,30.7],[-89.6,30.2],[-89.4,29],[-91.5,29.4],[-93.8,29.7],[-94.8,29.3],[-97.4,27.8],[-97.2,26],[-97.5,25],[-97.8,22.3],[-97.2,20.8],[-96.1,19.2],[-94,18.2],[-91.5,18.5],[-90.5,19.8],[-90.4,20.9],[-89.7,21.3],[-88,21.6],[-87,21.5],[-87.5,19],[-88.3,17.5],[-88.2,15.7],[-86.8,15.8],[-84.9,15.9],[-83.2,15],
+[-83.4,13],[-83.7,11.5],[-83,10],[-82.4,9.4],[-81,8.9],[-79.5,9.6],[-77.9,9.2],[-76.8,8.6],[-75.5,10.4],[-74.2,11.2],[-71.3,12.4],[-71.6,10.8],[-70,12.2],[-66.9,10.6],[-64.2,10.6],[-62.6,10],[-60.7,8.6],[-58.2,6.8],[-55.2,5.9],[-52.3,4.9],[-51.1,3],[-50,0],[-48.5,-1],[-44.3,-2.5],[-41.5,-2.9],
+[-38.5,-3.7],[-35.3,-5.2],[-34.8,-7.1],[-35,-9],[-38.5,-13],[-39,-17],[-39.7,-19.5],[-41,-22],[-43.2,-23],[-46.3,-24],[-48.4,-25.7],[-48.6,-27.6],[-50.2,-30],[-53.4,-33.7],[-55,-34.9],[-57.5,-35.2],[-56.7,-36.4],[-57.5,-38.1],[-62,-38.8],[-62.3,-40],[-65,-41],[-63.5,-42.6],[-65,-45],[-67.5,-46],[-65.8,-47.8],
+[-68,-50],[-69,-51.6],[-68.4,-52.4],[-65.3,-54.9],[-67.3,-55.9],[-68.6,-55.5],[-72,-54],[-74.5,-52.8],[-75.4,-50],[-75.5,-46.5],[-74,-44],[-73.6,-41.5],[-73.6,-37.2],[-71.7,-33],[-71.4,-30],[-70.1,-23.5],[-70.3,-18.5],[-71.4,-17.7],[-76.3,-13.9],[-78.2,-10],[-79.9,-6.8],[-81.3,-4.6],[-80.4,-3.4],[-80.1,0.6],[-78.8,1.6],
+[-77.4,4.1],[-77.9,7.2],[-78.5,8.4],[-79.5,8.9],[-80,7.3],[-81.5,7.6],[-82.9,8.1],[-83.6,8.6],[-84.7,9.6],[-85.8,10],[-85.8,11.1],[-87.4,12.9],[-88,13.2],[-90.5,13.9],[-92.2,14.6],[-94.5,16.2],[-97,15.8],[-99.9,16.8],[-102.2,17.9],[-104.3,19.1],[-105.2,20.6],[-105.6,21.5],[-106.4,23.2],[-108,25],[-109.4,26],
+[-110.9,27.9],[-112.2,29.7],[-113,31.3],[-114.8,31.8],[-114.2,30],[-112.8,28.5],[-111.6,26.5],[-110.4,24.3],[-109.5,23.6],[-109.9,22.9],[-110.3,23],[-112.1,24.8],[-113,26.7],[-115.1,27.8],[-114.6,29],[-115.9,30.2],[-116.6,31.5],[-117.2,32.7],[-117.6,33.4],[-118.4,33.9],[-119,34.1],[-120.6,34.6],[-121.9,36.6],[-122.5,37.7],[-123.7,38.9],
+[-124.2,40.4],[-124.6,42.8],[-124,44],[-124.1,46.5],[-124.7,48.4],[-125.5,48.9],[-128,50.8],[-128.5,52.5],[-130.5,54],[-133,55],[-134.5,56.5],[-136,58],[-137.5,58.6],[-139.5,59.5],[-141,59.8],[-144,60],[-147,60.8],[-149.5,59.8],[-151.8,59.2],[-154,59.2],[-155,57.5],[-158,56.2],[-160,55.5],[-164.8,54.4],[-161.5,55.8],
+[-157,56.8],[-157.5,58.7],[-162,58.6],[-162,60],[-165.5,61],[-164.8,62.6],[-160.8,63.5],[-161,64.5],[-164.5,64.4],[-168,65.6],[-163.7,67.1],[-166,68.9]]],
+[[[-72.5,78.5],[-68,80.5],[-60,82.2],[-45,82.8],[-30,83.3],[-20.5,81.5],[-18,79],[-19,75.8],[-22,73.5],[-22.5,70.4],[-28.5,68.2],[-34.5,66.4],[-39.5,65.5],[-42,61.5],[-43.9,59.8],[-46.5,60.8],[-50,62.5],[-52.5,66],[-53.5,69.5],[-55.5,72],[-58.5,75.6],[-68.5,76.1],[-72.5,78.5]]],
+[[[-61.8,66.9],[-64.6,63],[-68,62.5],[-71.5,63.5],[-73.5,65],[-73.5,68],[-78,70],[-88,70.3],[-80,73.7],[-72,72],[-68,70.5],[-65,68],[-61.8,66.9]]],
+[[[-118,70.5],[-112,72.8],[-105,73],[-101,70.5],[-104,68.8],[-114,68.5],[-118.5,69.5],[-118,70.5]]],
+[[[-125,71.8],[-120,74.3],[-115.5,73.5],[-118,71.2],[-123.5,71],[-125,71.8]]],
+[[[-92,74.5],[-92,76.5],[-80,76],[-82,74.5],[-92,74.5]]],
+[[[-90,76.5],[-95,78],[-92,81],[-75,83],[-62,82],[-75,79],[-80,76.3],[-90,76.5]]],
+[[[-59.3,47.6],[-59.4,48.4],[-57,50.7],[-55.5,51.6],[-53.6,49.3],[-52.6,47.6],[-53.6,46.7],[-56.1,46.9],[-59.3,47.6]]],
+[[[-84.9,21.9],[-82.6,23.1],[-80.2,23.2],[-77.5,21.9],[-75.6,21.1],[-74.1,20.2],[-75.5,19.9],[-77.7,19.8],[-78.8,21.6],[-81.3,22.1],[-82.8,21.6],[-84.3,21.6],[-84.9,21.9]]],
+[[[-74.5,18.4],[-72.8,19.9],[-70,19.7],[-68.3,18.6],[-69.9,18.2],[-71.4,17.6],[-72.8,18.1],[-74.4,18.2],[-74.5,18.4]]],
+[[[-78.4,18.4],[-76.3,18.2],[-76.8,17.9],[-78.2,18.1],[-78.4,18.4]]],
+[[[-67.2,18.5],[-65.6,18.4],[-65.6,18],[-67.2,18],[-67.2,18.5]]],
+[[[-155.9,20.3],[-155,19.7],[-155.6,18.9],[-156,19.6],[-155.9,20.3]]],
+[[[-156.7,21],[-156,20.8],[-156.4,20.6],[-156.7,20.9],[-156.7,21]]],
+[[[-158.3,21.6],[-157.7,21.5],[-157.6,21.3],[-158.1,21.3],[-158.3,21.6]]],
+[[[-159.8,22.2],[-159.3,22.2],[-159.4,21.9],[-159.8,22],[-159.8,22.2]]],
+[[[-61.3,-51.3],[-57.7,-51.3],[-58.5,-52.3],[-60.5,-52.2],[-61.3,-51.3]]],
+[[[-10,52],[-9.5,54.2],[-6,55.3],[-6,52.2],[-10,52]]],
+[[[-5.7,50],[-4.5,51.7],[-4.6,53.3],[-3,54],[-5,55],[-6.2,56.7],[-5,58.6],[-3,58.6],[-1.6,55.6],[1.7,52.8],[1.4,51.1],[-3,50.6],[-5.7,50]]],
+[[[-24,65.5],[-22,66.4],[-16,66.5],[-13.6,65.1],[-18.8,63.4],[-22.7,63.8],[-24,65.5]]],
+[[[12.4,37.8],[15.6,38.3],[15.1,36.7],[12.4,37.8]]],
+[[[8.4,39],[8.2,41],[9.6,41.2],[9.6,39.1],[8.4,39]]],
+[[[8.6,41.4],[8.6,42.4],[9.5,43],[9.4,41.4],[8.6,41.4]]],
+[[[23.5,35.3],[26.3,35.3],[26.2,35],[23.6,35.2],[23.5,35.3]]],
+[[[32.3,35],[34.6,35.7],[33.9,34.9],[32.9,34.6],[32.3,35]]],
+[[[79.8,8],[80.2,9.8],[81.9,7.5],[81,6],[80.1,6],[79.8,8]]],
+[[[49.3,-12],[50.5,-15.5],[47.1,-24.9],[45.1,-25.5],[43.7,-23],[44,-17],[46.4,-15.7],[48,-13.5],[49.3,-12]]],
+[[[131,34.4],[132.4,35.5],[135.9,35.7],[136.9,37.3],[138.8,37.9],[139.9,40],[140,41.2],[141.5,41.4],[141.9,39.6],[141,38.3],[140.9,36.9],[140.8,35.7],[139.8,34.9],[138.8,34.6],[137,34.6],[136.8,33.5],[135.8,33.5],[135.1,34.3],[133,34.4],[131,33.9],[131,34.4]]],
+[[[140,41.5],[140.3,43],[141.4,43.4],[141.9,45.5],[145.3,44.3],[145.8,43.4],[143.3,42],[141.3,42.3],[140,41.5]]],
+[[[129.8,33.3],[131,33.9],[131.9,32.6],[131.3,31.4],[130.2,31.2],[130,32.6],[129.8,33.3]]],
+[[[132.5,33],[133,34],[134.3,34.2],[134.6,33.8],[132.5,33]]],
+[[[120.1,23],[121,25.2],[121.9,25],[120.8,21.9],[120.1,23]]],
+[[[108.6,19.2],[110,20.1],[111,19.6],[109.6,18.2],[108.6,19.2]]],
+[[[142,46],[141.8,48],[142.1,51],[142.8,54.3],[143.2,51.5],[142.5,49],[143.6,46.5],[142,46]]],
+[[[120.6,18.5],[122.3,18.5],[122,16.5],[124,13],[122.5,13.8],[120.6,14],[119.8,16.3],[120.6,18.5]]],
+[[[122.1,6.9],[123.5,8],[125.5,9.8],[126.6,7],[125.4,5.6],[124,6.4],[122.1,6.9]]],
+[[[121.9,11.9],[124.4,12.5],[125.5,11],[124,9.6],[122.4,9.4],[121.9,11.9]]],
+[[[109.6,2],[111,1.5],[113,3.2],[115.4,5.3],[117,7],[119.2,5.3],[118.1,4.3],[117.9,1],[116.5,-1],[116.5,-3.8],[114.5,-3.6],[111.5,-3],[110.1,-1.7],[109,0],[109.6,2]]],
+[[[95.3,5.6],[97.5,5.2],[100.4,2],[103.8,-1],[106,-3],[105.8,-5.8],[104,-5],[102,-3.5],[100.3,-0.9],[98.7,1.7],[96.2,3.8],[95.3,5.6]]],
+[[[105.2,-6.8],[106.8,-6],[108.6,-6.7],[111,-6.4],[112.7,-6.9],[114.4,-7.8],[114.5,-8.7],[111,-8.2],[108,-7.8],[106.4,-7.4],[105.2,-6.8]]],
+[[[114.5,-8.1],[115.7,-8.4],[115.2,-8.8],[114.6,-8.4],[114.5,-8.1]]],
+[[[119.4,-5.6],[118.8,-2.8],[119.6,-0.8],[120,0.4],[122,1],[125,1.5],[123.4,-0.9],[121.3,-1],[123.2,-4.4],[122,-4.7],[120.3,-2.9],[120.4,-5.5],[119.4,-5.6]]],
+[[[132,-0.4],[134.2,-0.9],[135.2,-3.3],[138,-1.6],[141,-2.6],[145.8,-5],[147.6,-6.1],[147.9,-8],[150.2,-10.5],[147.1,-9.5],[146,-8],[143.4,-9],[141,-9.2],[138.5,-8.3],[137.8,-5.3],[134.8,-4],[132.8,-4],[131.9,-2.8],[132.2,-2.2],[132,-0.4]]],
+[[[114.1,-21.8],[116.8,-20.6],[118.8,-20.3],[121,-19.5],[122.2,-17.9],[124.4,-16.4],[125.9,-14.5],[127.8,-14.2],[129.6,-14.9],[130.9,-12.4],[132.6,-11.5],[136,-11.8],[136.7,-12.2],[135.7,-15],[137,-15.8],[139,-17.3],[140.8,-17.5],[141.5,-15],[141.6,-12.6],[142.5,-10.7],[143.5,-14],[145.3,-14.9],[145.4,-16],[146.3,-18.5],[148.7,-20.3],
+[149.5,-22.3],[151,-23.5],[153.1,-25],[153.2,-27],[153.6,-28.6],[152.5,-32.4],[151.2,-33.9],[150,-37.5],[148,-37.8],[146.4,-39.1],[144.9,-37.9],[143.5,-38.8],[140.6,-38],[139.6,-37.5],[138.5,-35.6],[137.8,-35.6],[137.7,-33],[135.6,-34.9],[134,-32.9],[131.2,-31.5],[129,-31.7],[126,-32.3],[123.5,-33.9],[120,-33.9],[117.9,-35.1],
+[115.1,-34.3],[115,-33.6],[115.7,-32],[115,-29.5],[114,-27],[113.6,-24.5],[114.1,-21.8]]],
+[[[144.6,-40.7],[148.3,-40.9],[148.3,-42.2],[147,-43.6],[145.9,-43.6],[145.2,-42.2],[144.6,-40.7]]],
+[[[172.7,-34.4],[174.4,-35.6],[175.9,-37],[178.5,-37.7],[177.9,-39.2],[176.9,-39.6],[176.2,-41.3],[174.8,-41.3],[174.7,-39.9],[173.8,-39.2],[174.6,-37],[173,-35.2],[172.7,-34.4]]],
+[[[172.7,-40.5],[174.3,-41.7],[173.3,-43],[172.7,-43.8],[171.2,-44.4],[170.6,-45.9],[169,-46.6],[166.5,-46],[166.6,-45.2],[168.2,-44],[170.6,-43],[171.5,-41.8],[172.2,-40.6],[172.7,-40.5]]],
+[[[52,71.5],[56,74.5],[68,76.8],[60,75],[53,72.5],[52,71.5]]],
+[[[11,78.5],[16,80],[27,80],[22,77.5],[16,76.6],[11,78.5]]],
+[[[-180,-71],[-175,-71],[-170,-71],[-165,-71],[-160,-71],[-155,-71],[-150,-71],[-145,-71],[-140,-71],[-135,-71],[-130,-71],[-125,-71],[-120,-71],[-115,-71],[-110,-71],[-105,-71],[-100,-71],[-95,-71],[-90,-71],[-85,-71],[-80,-71],[-75,-71],[-70,-71],[-65,-71],[-60,-71],
+[-55,-71],[-50,-71],[-45,-71],[-40,-71],[-35,-71],[-30,-71],[-25,-71],[-20,-71],[-15,-71],[-10,-71],[-5,-71],[0,-71],[5,-71],[10,-71],[15,-71],[20,-71],[25,-71],[30,-71],[35,-71],[40,-71],[45,-71],[50,-71],[55,-71],[60,-71],[65,-71],
+[70,-71],[75,-71],[80,-71],[85,-71],[90,-71],[95,-71],[100,-71],[105,-71],[110,-71],[115,-71],[120,-71],[125,-71],[130,-71],[135,-71],[140,-71],[145,-71],[150,-71],[155,-71],[160,-71],[165,-71],[170,-71],[175,-71],[-180,-71]]],
+[[[-5.6,36],[-6.3,36.5],[-7.4,37.2],[-9,37],[-8.8,37.9],[-9.5,38.8],[-8.7,40.7],[-8.9,42.1],[-9.3,43],[-8,43.7],[-3.8,43.5],[-1.8,43.4],[-1.2,44.6],[-1.2,46],[-2.3,47.2],[-4.3,47.8],[-4.7,48.4],[-1.6,48.7],[-1.3,49.6],[0.2,49.7],[1.6,50.2],[1.6,50.9],[2.5,51.1],[3.4,51.4],[4.2,51.9],
+[4.8,52.9],[6,53.4],[7.2,53.4],[8.6,53.5],[8.7,54],[8.1,55.5],[8.6,57.1],[10.6,57.7],[10.5,55.5],[10,54.8],[11,54],[12.2,54.2],[14.3,53.9],[17,54.7],[18.6,54.4],[19.9,54.6],[21.1,55.7],[21,56.8],[24.2,57],[23.5,58.5],[24,59.3],[28,59.5],[29.9,60],[25,60.2],[22.9,59.9],
+[21.4,61],[21.5,63],[25.4,65],[22.5,65.8],[21.3,64.6],[17.3,62.5],[17.6,60.6],[18.8,59.3],[16.6,57.8],[16.4,56.4],[14.2,55.4],[12.6,56],[11.9,57.7],[11,58.9],[10.7,59.9],[9.5,59],[7,58],[5.6,58.9],[5.3,59.3],[5,62],[8.5,63.3],[12.5,65],[13,67.5],[16,69.3],[25,71.1],
+[33,69.4],[41,67.8],[40.5,66.5],[44,68.4],[54,68],[60,68.8],[66,69],[70,73.5],[73,68.5],[80,73.5],[86,74.5],[95,76],[104.3,77.7],[113,73.8],[127,73.5],[130,71],[140,72.5],[152,70.9],[162,69.7],[170,70],[176,69.8],[180,68.9],[186,67.2],[190.3,66],[186,65.5],
+[180,65],[178,64.5],[177.4,62.5],[172,61.2],[170,60],[164.7,59.9],[163.4,58],[162,56],[160,54.3],[158.6,53],[156.7,51],[156.4,57],[160,60],[163,62],[160,61.8],[156.8,61.6],[155,59.4],[150.8,59.6],[148,59.4],[143.2,59.4],[140,57],[135,54.8],[137,54],[141.4,53],[140.7,51.5],
+[140.5,48.5],[138,46.5],[135.2,43.8],[131.9,43.1],[130.7,42.3],[129.7,41],[127.5,39.7],[128.6,38.4],[129.4,37.5],[129.4,36],[129,35.1],[127.6,34.7],[126.5,34.4],[126.3,35],[126.5,37.4],[125.2,38],[124.2,39.9],[121.5,39],[121.2,40.8],[119.5,39.8],[117.7,39],[118.5,38.6],[119.5,37.2],[121,37.8],[122.5,37],
+[120.3,36],[119.2,34.5],[120.8,32.6],[121.9,31],[122,29.9],[121,28],[119.6,26],[118,24.5],[116.5,23],[113.6,22.2],[112,21.8],[110.6,21.3],[110.4,20.3],[109.8,21.4],[108.5,21.6],[107.5,21.5],[106.6,20.3],[105.7,18.8],[106.6,17.7],[108.2,16.1],[108.9,15.4],[109.3,13],[109.2,11.6],[106.8,10.4],[104.8,8.6],
+[103.2,10.5],[102.5,12],[101,12.7],[100.9,13.4],[100,12.6],[99.2,10.3],[100.3,8.4],[102.3,6.2],[103.4,4],[104.2,1.4],[103.5,1.3],[101.3,2.8],[100.3,5.4],[98.3,8],[98.5,10],[98.2,13.5],[97.6,16.5],[96.2,16.8],[95.4,15.8],[94.3,16],[94,19],[92.3,20.7],[91.8,22.3],[90.5,22.4],[89,21.9],
+[88.2,21.7],[87,21.5],[85.8,19.8],[83.3,17.7],[82.3,16.6],[80.1,15.5],[80.3,13.1],[79.3,10.3],[78.2,8.9],[77.5,8.1],[76.2,9.9],[74.8,12.9],[73.5,16],[72.8,19],[72.6,21.6],[70.6,20.8],[69,22.3],[70,22.9],[68.3,23.8],[67,24.8],[64,25.3],[61.6,25.2],[57.3,25.8],[56.3,27.2],[54,26.6],
+[51.4,27.9],[50.3,29.3],[49,30.3],[48,29.9],[48.5,28.5],[49.6,26.9],[50.2,26.3],[50.8,25.6],[51.2,26.1],[51.6,25.3],[51,24.6],[51.6,24.3],[54.4,24.4],[55.3,25.3],[56.3,26.3],[56.4,24.9],[58.6,23.6],[59.8,22.5],[58.8,21],[57,18.9],[55,17],[52.2,15.6],[49,14.5],[45,12.8],[43.3,12.7],
+[42.8,15],[41,18.5],[39.2,21.5],[36.5,26],[35,29.5],[34.3,27.7],[33,28],[32.6,29.9],[34,26.6],[35.5,23.8],[36,22],[37.2,19.6],[39.5,15.6],[42,14],[43.3,12.6],[43.4,11.5],[45,10.4],[50,11.5],[51.3,10.4],[49,7],[47.5,4.5],[45.3,2],[43.5,0.8],[41.6,-1.7],[39.7,-4],
+[39.3,-6.8],[40.5,-10.5],[40.5,-15],[36.9,-17.9],[34.8,-19.8],[35.5,-24],[32.9,-26],[31,-29.8],[28,-32.5],[25.6,-33.9],[22.5,-34],[20,-34.8],[18.4,-33.9],[16.5,-28.6],[15.2,-27],[14.5,-22.9],[11.8,-17.3],[12,-15.5],[13.6,-12.5],[13.4,-9],[12.2,-6],[11,-3.5],[8.7,-0.7],[9.4,0.5],[9.8,2.5],
+[9.6,3.9],[8.3,4.6],[6.5,4.3],[5.5,4.5],[3.4,6.4],[1,6],[-1,5],[-4,5.2],[-7.5,4.4],[-9,5],[-11.5,7],[-13.3,9.2],[-15,11],[-16.7,12.3],[-16.8,13.3],[-17.5,14.7],[-16.5,16],[-16.1,18],[-16.5,19.4],[-17.1,21],[-16,23.8],[-14.5,26],[-13,27.7],[-11.4,28.1],[-9.8,30.5],
+[-8.6,33.2],[-6.8,34],[-6,35.8],[-5.3,35.9],[-1.9,35.1],[0,35.8],[3,36.8],[5,36.8],[8.6,36.9],[9.8,37.3],[11.1,37.1],[10.6,36.4],[11.1,35.2],[10.3,34],[11.1,33.3],[13.2,32.9],[15.5,31.6],[19,30.3],[20.1,32.1],[23,32.6],[25.2,31.6],[29,30.9],[30,31.3],[32.3,31.3],[34.2,31.3],
+[34.5,31.5],[35,33],[35.5,34],[35.9,35.3],[36.1,36.9],[34.6,36.8],[32.6,36.1],[30.6,36.8],[28.3,36.7],[27.3,37],[27,38.4],[26.2,40.1],[26,40.8],[24.4,40.9],[23.4,40.3],[22.9,39.4],[24,38.2],[24,37.7],[23.2,37.9],[23.1,36.5],[22.5,36.4],[21.6,36.9],[21.1,38.3],[20.2,39.5],[19.5,40.5],
+[19.4,41.8],[18.5,42.4],[17.5,43],[15.9,43.6],[14.5,45.3],[13.6,45],[13.6,45.7],[12.4,45.4],[12.4,44.2],[13.6,43.6],[14,42.6],[16,41.4],[18,40.6],[18.5,40.1],[17,40.5],[17.2,39.4],[16.6,38.4],[15.6,38.2],[15.6,40],[14.3,40.6],[13.6,41.2],[12.2,41.8],[10.5,42.9],[10.2,43.9],[8.8,44.4],
+[7.5,43.8],[6.5,43.1],[4.8,43.4],[3.1,43.1],[3.2,41.9],[0.9,41],[-0.3,39.5],[0,38.6],[-2,36.7],[-5.6,36]],
+[[29,41.2],[31,41.1],[33.5,42],[35,42],[38,40.9],[40,41],[41.6,41.6],[41.5,42.5],[39.8,43.4],[38,44.4],[36.6,45.4],[35,44.8],[33.5,44.5],[32.6,45.4],[33.6,46],[31.5,46.6],[30.2,46],[29.6,45.2],[28.7,44],[27.9,43],[28,41.7],[29,41.2]],
+[[49,46.6],[47.5,45.6],[47,44.5],[47.5,43],[48.5,41.8],[50.4,40.4],[49.6,40.2],[48.9,38.4],[49,37.6],[51,36.7],[54,37.4],[53,39.5],[54,40.5],[52.8,42],[51.3,45.3],[53,45.3],[51.4,47],[49,46.6]]]
+];
+const R = 3958.8;
+const AP = {};
+const AP_LIST = AIRPORTS.split('\n').map((l) => { const [code, city, country, lat, lon] = l.split('|'); const a = {code, city, country, lat: +lat, lon: +lon, key: (code + ' ' + city + ' ' + country).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()}; AP[code] = a; return a; });
+const short = (a) => a.city.split(',')[0].replace(/\s*\(.*\)/, '').split(' / ')[0];
+const dist = (a, b) => { const r = Math.PI / 180, la1 = a.lat * r, la2 = b.lat * r, dl = (b.lon - a.lon) * r, dp = la2 - la1; const h = Math.sin(dp / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dl / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+const EXAMPLE = {example: true, name: '', year: 2026, home: 'CLT', trips: [
+  {tag: '', mode: 'fly', stops: ['SAN'], back: true}
+]};
+const KEY = 'travelWrapped.v2';
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || !Array.isArray(S.trips)) S = JSON.parse(JSON.stringify(EXAMPLE));
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- search combobox ---------- */
+function search(q) {
+  q = q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  if (!q) return [];
+  const out = [];
+  for (const a of AP_LIST) {
+    let s = 0;
+    if (a.code.toLowerCase() === q) s = 100;
+    else if (a.city.toLowerCase().startsWith(q)) s = 60;
+    else if (a.key.includes(' ' + q) || a.key.startsWith(q)) s = 40;
+    else if (a.key.includes(q)) s = 20;
+    if (s) out.push([s, a]);
+  }
+  return out.sort((x, y) => y[0] - x[0] || x[1].city.localeCompare(y[1].city)).slice(0, 8).map((x) => x[1]);
+}
+function combo(host, id, getCode, setCode, placeholder) {
+  host.classList.add('combo');
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.id = id; inp.placeholder = placeholder; inp.autocomplete = 'off';
+  inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false');
+  const ul = document.createElement('ul'); ul.setAttribute('role', 'listbox'); ul.hidden = true; ul.id = id + '-list';
+  inp.setAttribute('aria-controls', ul.id);
+  host.append(inp, ul);
+  const label = () => { const a = AP[getCode()]; return a ? `${a.city} (${a.code})` : ''; };
+  inp.value = label();
+  let items = [], act = 0;
+  const draw = () => {
+    ul.replaceChildren();
+    if (!items.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = 'No match. Try a nearby city or airport code.'; ul.append(li); return; }
+    items.forEach((a, i) => {
+      const li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === act);
+      const b = document.createElement('b'); b.textContent = a.city;
+      const sp = document.createElement('span'); sp.textContent = a.code + (a.country !== 'USA' ? ' · ' + a.country : '');
+      li.append(b, sp);
+      li.addEventListener('mousedown', (e) => { e.preventDefault(); pick(a); });
+      ul.append(li);
+    });
+  };
+  const open = (v) => { ul.hidden = !v; inp.setAttribute('aria-expanded', String(v)); };
+  const pick = (a) => { setCode(a.code); inp.value = `${a.city} (${a.code})`; open(false); };
+  inp.addEventListener('input', () => { items = search(inp.value); act = 0; draw(); open(inp.value.trim().length > 0); });
+  inp.addEventListener('focus', () => { inp.select(); });
+  inp.addEventListener('keydown', (e) => {
+    if (ul.hidden) return;
+    if (e.key === 'ArrowDown') { act = Math.min(items.length - 1, act + 1); draw(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { act = Math.max(0, act - 1); draw(); e.preventDefault(); }
+    else if (e.key === 'Enter') { if (items[act]) pick(items[act]); e.preventDefault(); }
+    else if (e.key === 'Escape') { open(false); inp.value = label(); }
+  });
+  inp.addEventListener('blur', () => { open(false); if (items.length && inp.value.trim() && inp.value !== label() && items[0]) { pick(items[0]); } else inp.value = label(); });
+  return inp;
+}
+
+/* ---------- stats ---------- */
+function compute() {
+  const home = AP[S.home];
+  const trips = [];
+  if (home) S.trips.forEach((t, i) => {
+    const stops = t.stops.map((c) => AP[c]).filter(Boolean);
+    if (!stops.length) return;
+    const seq = [home, ...stops]; if (t.back) seq.push(home);
+    const legs = []; for (let k = 1; k < seq.length; k++) legs.push({a: seq[k - 1], b: seq[k], mi: dist(seq[k - 1], seq[k])});
+    const miles = d3.sum(legs, (l) => l.mi);
+    const far = stops.reduce((m, s) => (dist(home, s) > dist(home, m) ? s : m), stops[0]);
+    trips.push({i, t, stops, legs, miles, far, tag: t.tag || '', fly: t.mode !== 'drive'});
+  });
+  const total = d3.sum(trips, (x) => x.miles);
+  const flown = d3.sum(trips.filter((x) => x.fly), (x) => x.miles);
+  const flights = d3.sum(trips.filter((x) => x.fly), (x) => x.legs.length);
+  const by = (tag) => { const r = trips.filter((x) => x.tag === tag); return {n: r.length, miles: d3.sum(r, (x) => x.miles), avg: r.length ? d3.sum(r, (x) => x.miles) / r.length : 0}; };
+  const places = new Map(); trips.forEach((x) => x.stops.forEach((s) => { if (s.code !== S.home) places.set(s.code, s); }));
+  const countries = new Set([...places.values()].map((s) => s.country));
+  const states = new Set([...places.values()].filter((s) => s.country === 'USA').map((s) => (s.city.match(/, ([A-Z]{2})\b/) || [])[1]).filter(Boolean));
+  const farthest = [...places.values()].sort((a, b) => dist(home, b) - dist(home, a))[0];
+  const sorted = trips.slice().sort((a, b) => b.miles - a.miles);
+  return {home, trips, total, flown, flights, hours: flown / 500, avg: trips.length ? total / trips.length : 0, work: by('work'), personal: by('personal'),
+    places, countries, states, farthest, top: sorted.slice(0, 5), shortest: sorted[sorted.length - 1]};
+}
+
+/* ---------- builder UI ---------- */
+const tripsEl = document.getElementById('trips');
+function renderTrips() {
+  tripsEl.replaceChildren();
+  S.trips.forEach((t, ti) => {
+    const box = document.createElement('div'); box.className = 'trip';
+    box.innerHTML = `<div class="trip-top"><span class="tnum">Trip ${ti + 1}</span>
+      <span class="seg" role="group" aria-label="Trip type"><button type="button" data-tag="work">Work</button><button type="button" data-tag="personal">Personal</button></span>
+      <span class="seg" role="group" aria-label="How you traveled"><button type="button" data-mode="fly">Flew</button><button type="button" data-mode="drive">Drove</button></span>
+      <button type="button" class="icon" data-act="dup" aria-label="Duplicate trip ${ti + 1}" title="Duplicate">⧉</button>
+      <button type="button" class="icon" data-act="del" aria-label="Remove trip ${ti + 1}" title="Remove">×</button></div>
+      <ol class="route"></ol><div class="trip-foot"><span>Trip total</span><b data-total>0 mi</b></div>`;
+    box.querySelectorAll('[data-tag]').forEach((b) => { b.setAttribute('aria-pressed', String(t.tag === b.dataset.tag)); b.onclick = () => { t.tag = t.tag === b.dataset.tag ? '' : b.dataset.tag; renderTrips(); update(); }; });
+    box.querySelectorAll('[data-mode]').forEach((b) => { b.setAttribute('aria-pressed', String((t.mode || 'fly') === b.dataset.mode)); b.onclick = () => { t.mode = b.dataset.mode; renderTrips(); update(); }; });
+    box.querySelector('[data-act=del]').onclick = () => { S.trips.splice(ti, 1); renderTrips(); update(); };
+    box.querySelector('[data-act=dup]').onclick = () => { S.trips.splice(ti + 1, 0, JSON.parse(JSON.stringify(t))); renderTrips(); update(); };
+    const ol = box.querySelector('.route');
+    const homeLi = document.createElement('li'); homeLi.className = 'home';
+    const hc = document.createElement('span'); hc.className = 'homechip'; hc.innerHTML = 'Leave from <b></b>'; hc.querySelector('b').textContent = AP[S.home] ? short(AP[S.home]) : 'home';
+    homeLi.append(hc); ol.append(homeLi);
+    t.stops.forEach((code, si) => {
+      const li = document.createElement('li');
+      const host = document.createElement('div');
+      combo(host, `trip${ti}-stop${si}`, () => t.stops[si], (c) => { t.stops[si] = c; update(); }, si === 0 ? 'Where did you go?' : 'Then where?');
+      host.querySelector('input').setAttribute('aria-label', `Trip ${ti + 1}, stop ${si + 1}`);
+      const leg = document.createElement('span'); leg.className = 'leg'; leg.dataset.leg = si;
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'icon'; rm.textContent = '×'; rm.setAttribute('aria-label', `Remove stop ${si + 1}`);
+      rm.onclick = () => { t.stops.splice(si, 1); if (!t.stops.length) t.stops.push(''); renderTrips(); update(); };
+      li.append(host, leg, rm); ol.append(li);
+    });
+    const addLi = document.createElement('li');
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'addstop'; add.textContent = '+ Add a stop';
+    add.onclick = () => { t.stops.push(''); renderTrips(); const ins = tripsEl.querySelectorAll('.trip')[ti].querySelectorAll('.combo input'); ins[ins.length - 1].focus(); };
+    addLi.append(add); ol.append(addLi);
+    const backLi = document.createElement('li'); backLi.className = 'home';
+    const lab = document.createElement('label'); lab.className = 'back';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = t.back !== false; cb.onchange = () => { t.back = cb.checked; update(); };
+    const tx = document.createElement('span'); tx.textContent = 'Back home to ' + (AP[S.home] ? short(AP[S.home]) : 'home');
+    lab.append(cb, tx);
+    const bl = document.createElement('span'); bl.className = 'leg'; bl.dataset.leg = 'back';
+    backLi.append(lab, bl); ol.append(backLi);
+    tripsEl.append(box);
+  });
+}
+function updateLegs(st) {
+  const boxes = tripsEl.querySelectorAll('.trip');
+  S.trips.forEach((t, ti) => {
+    const box = boxes[ti]; if (!box) return;
+    const tr = st.trips.find((x) => x.i === ti);
+    let prev = AP[S.home];
+    t.stops.forEach((c, si) => { const el = box.querySelector(`[data-leg="${si}"]`); const a = AP[c]; el.textContent = a && prev ? fmt(dist(prev, a)) + ' mi' : ''; if (a) prev = a; });
+    const bl = box.querySelector('[data-leg="back"]'); bl.textContent = t.back !== false && prev && prev !== AP[S.home] ? fmt(dist(prev, AP[S.home])) + ' mi' : '';
+    box.querySelector('[data-total]').textContent = fmt(tr ? tr.miles : 0) + ' mi';
+  });
+}
+
+/* ---------- cards ---------- */
+const CW = 1080, CH = 1920, HD = '"Archivo Black", "Arial Black", sans-serif', TX = '"Inter Tight", Inter, system-ui, sans-serif';
+const C = {ind: '#1C0F45', lime: '#C9F31D', pink: '#FF5FA2', orange: '#FF7A1A', blue: '#4B3CFF', cream: '#F4EFE6', navy: '#0B1638', night: '#07071A', white: '#FFFFFF'};
+const LANDFC = {type: 'FeatureCollection', features: LAND.map((c) => ({type: 'Feature', geometry: {type: 'Polygon', coordinates: c}}))};
+const PLANE = new Path2D('M0,-34 L8,-10 L40,6 L40,14 L8,6 L6,28 L16,36 L16,42 L0,38 L-16,42 L-16,36 L-6,28 L-8,6 L-40,14 L-40,6 L-8,-10 Z');
+function font(ctx, size, f = HD, w = 400) { ctx.font = `${w} ${size}px ${f}`; }
+function fit(ctx, str, maxW, size, f = HD, w = 400, min = 40) { font(ctx, size, f, w); while (ctx.measureText(str).width > maxW && size > min) { size -= 4; font(ctx, size, f, w); } return size; }
+function txt(ctx, str, x, y, size, color, f = HD, w = 400, align = 'left', maxW) { if (maxW) size = fit(ctx, str, maxW, size, f, w); else font(ctx, size, f, w); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(str, x, y); return size; }
+function wrap(ctx, str, x, y, maxW, size, lh, color, f = TX, w = 500) {
+  font(ctx, size, f, w); ctx.fillStyle = color; ctx.textAlign = 'left';
+  const words = String(str).split(' '); let line = '';
+  for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = wd; } else line = t; }
+  if (line) { ctx.fillText(line, x, y); y += lh; }
+  return y;
+}
+function rr(ctx, x, y, w, h, r, color) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = color; ctx.fill(); }
+function chrome(ctx, i, n, bg, ink, left, right) {
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, CH);
+  const gap = 10, w = (CW - 120 - gap * (n - 1)) / n;
+  for (let k = 0; k < n; k++) { ctx.globalAlpha = k <= i ? 1 : .25; rr(ctx, 60 + k * (w + gap), 52, w, 8, 4, ink); }
+  ctx.globalAlpha = .85; font(ctx, 30, TX, 700); ctx.fillStyle = ink; ctx.textAlign = 'left';
+  ctx.letterSpacing = '2px'; ctx.fillText(left.toUpperCase(), 60, 118); ctx.textAlign = 'right'; ctx.fillText(String(right).toUpperCase(), CW - 60, 118); ctx.letterSpacing = '0px'; ctx.globalAlpha = 1;
+}
+const plural = (n, a, b) => `${fmt(n)} ${n === 1 ? a : b}`;
+function cards(st) {
+  const who = (S.name || '').trim(), yr = S.year || new Date().getFullYear();
+  const owner = who ? who : 'My';
+  const out = [];
+  const N = 9;
+  const mk = (fn) => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; const ctx = c.getContext('2d'); fn(ctx, out.length); out.push(c); };
+  const hasTags = st.work.n > 0 && st.personal.n > 0;
+  const funMiles = st.personal.miles, workMiles = st.work.miles;
+
+  // 1 cover
+  mk((ctx, i) => {
+    chrome(ctx, i, N, C.ind, C.white, who || 'Travel', yr);
+    ctx.lineWidth = 70; ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(1000, 1720, 480, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = C.lime; ctx.beginPath(); ctx.arc(1000, 1720, 290, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(1000, 1720, 150, 0, Math.PI * 2); ctx.fill();
+    ctx.setLineDash([4, 22]); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = C.white; ctx.beginPath(); ctx.moveTo(-40, 1520); ctx.bezierCurveTo(250, 1270, 480, 1700, 720, 1200); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(732, 1180); ctx.rotate(.55); ctx.fillStyle = C.white; ctx.fill(PLANE); ctx.restore();
+    txt(ctx, who ? who + "'s" : 'Your', 96, 420, 150, C.white, HD, 400, 'left', 888);
+    txt(ctx, String(yr), 96, 690, 300, C.lime, HD, 400, 'left', 888);
+    txt(ctx, 'Travel', 96, 840, 150, C.pink);
+    txt(ctx, 'Wrapped', 96, 990, 150, C.white);
+    wrap(ctx, `${plural(st.trips.length, 'trip', 'trips')}. ${fmt(st.total)} miles. Let's look back.`, 96, 1110, 640, 46, 60, C.white);
+  });
+  // 2 miles
+  mk((ctx, i) => {
+    chrome(ctx, i, N, C.lime, C.ind, 'Total distance', yr);
+    txt(ctx, 'This year you traveled', 96, 330, 54, C.ind, TX, 700);
+    txt(ctx, fmt(st.total), 96, 590, 260, C.ind, HD, 400, 'left', 888);
+    txt(ctx, 'miles', 96, 740, 150, C.blue);
+    wrap(ctx, `across ${plural(st.trips.length, 'trip', 'trips')}, starting from ${st.home ? short(st.home) : 'home'}.`, 96, 860, 860, 46, 60, C.ind);
+    if (funMiles || workMiles) {
+      const mx = Math.max(funMiles, workMiles, 1); let y = 1500;
+      txt(ctx, 'Where the miles came from', 96, y - 40, 42, C.ind, TX, 700);
+      [['Fun', funMiles, st.personal.n, C.pink, C.ind], ['Work', workMiles, st.work.n, C.ind, C.lime]].forEach(([l, m, n, bg, fg]) => {
+        if (!n) return; const w = Math.max(360, 640 * m / mx);
+        rr(ctx, 96, y, w, 100, 50, bg); txt(ctx, `${l} · ${fmt(m)} mi`, 132, y + 64, 38, fg, TX, 800);
+        txt(ctx, plural(n, 'trip', 'trips'), 96 + w + 24, y + 64, 40, C.ind, TX, 800); y += 130;
+      });
+      const other = st.trips.length - st.work.n - st.personal.n; if (other) txt(ctx, `+ ${plural(other, 'untagged trip', 'untagged trips')}`, 96, y + 40, 32, C.ind, TX, 600);
+    }
+  });
+  // 3 map
+  mk((ctx, i) => {
+    chrome(ctx, i, N, C.navy, C.white, 'Your map', yr);
+    txt(ctx, "Here's", 96, 330, 118, C.white); txt(ctx, 'everywhere', 96, 445, 118, C.white); txt(ctx, 'you went', 96, 560, 118, C.lime);
+    const pts = [st.home, ...st.places.values()].filter(Boolean);
+    if (!pts.length) return;
+    const v = pts.reduce((s, p) => { const la = p.lat * Math.PI / 180, lo = p.lon * Math.PI / 180; return [s[0] + Math.cos(la) * Math.cos(lo), s[1] + Math.cos(la) * Math.sin(lo), s[2] + Math.sin(la)]; }, [0, 0, 0]);
+    const cl = [Math.atan2(v[1], v[0]) * 180 / Math.PI, Math.atan2(v[2], Math.hypot(v[0], v[1])) * 180 / Math.PI];
+    const span = d3.max(pts, (p) => d3.geoDistance(cl, [p.lon, p.lat]));
+    const globe = span < 1.35;
+    const proj = globe ? d3.geoOrthographic().rotate([-cl[0], -Math.max(-40, Math.min(40, cl[1]))]).fitExtent([[80, 640], [1000, 1560]], {type: 'Sphere'})
+      : d3.geoNaturalEarth1().rotate([-cl[0], 0]).fitExtent([[40, 760], [1040, 1460]], {type: 'Sphere'});
+    const path = d3.geoPath(proj, ctx);
+    const g = ctx.createRadialGradient(400, 900, 50, 540, 1100, 600); g.addColorStop(0, '#22408A'); g.addColorStop(1, '#0F2258');
+    ctx.beginPath(); path({type: 'Sphere'}); ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); path(LANDFC); ctx.fillStyle = 'rgba(201,243,29,.22)'; ctx.fill(); ctx.strokeStyle = 'rgba(201,243,29,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+    const col = (t) => (t === 'work' ? '#FF8A2A' : t === 'personal' ? C.pink : C.white);
+    const seen = new Map();
+    st.trips.forEach((tr) => tr.legs.forEach((l) => { const k = [l.a.code, l.b.code].sort().join(); seen.set(k, {l, tag: tr.tag, n: (seen.get(k)?.n || 0) + 1}); }));
+    ctx.lineCap = 'round';
+    seen.forEach(({l, tag, n}) => { ctx.beginPath(); path({type: 'LineString', coordinates: [[l.a.lon, l.a.lat], [l.b.lon, l.b.lat]]}); ctx.strokeStyle = col(tag); ctx.lineWidth = 4 + (n - 1) * 2.5; ctx.stroke(); });
+    const vis = (p) => !globe || d3.geoDistance([p.lon, p.lat], [-proj.rotate()[0], -proj.rotate()[1]]) < Math.PI / 2;
+    const tagOf = new Map(); st.trips.forEach((tr) => tr.stops.forEach((s) => tagOf.set(s.code, tr.tag)));
+    [...st.places.values()].filter(vis).forEach((p) => { const q = proj([p.lon, p.lat]); ctx.beginPath(); ctx.arc(q[0], q[1], 10, 0, 7); ctx.fillStyle = col(tagOf.get(p.code)); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.navy; ctx.stroke(); });
+    const hq = proj([st.home.lon, st.home.lat]); ctx.beginPath(); ctx.arc(hq[0], hq[1], 16, 0, 7); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = C.navy; ctx.stroke();
+    const boxes = []; font(ctx, 28, TX, 700);
+    const label = (p, bold) => { const q = proj([p.lon, p.lat]); const s = short(p); const w = ctx.measureText(s).width;
+      for (const [dx, dy, al] of [[18, 10, 'left'], [-18, 10, 'right'], [0, -22, 'center'], [0, 44, 'center']]) {
+        const x0 = al === 'left' ? q[0] + dx : al === 'right' ? q[0] + dx - w : q[0] - w / 2; const b = [x0 - 4, q[1] + dy - 26, x0 + w + 4, q[1] + dy + 6];
+        if (b[0] < 30 || b[2] > CW - 30) continue; if (boxes.some((o) => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) continue;
+        boxes.push(b); ctx.textAlign = al; ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.lineJoin = 'round'; ctx.strokeText(s, q[0] + dx, q[1] + dy); ctx.fillStyle = C.white; ctx.fillText(s, q[0] + dx, q[1] + dy); return; } };
+    [st.home, ...st.places.values()].forEach((p) => { const q = proj([p.lon, p.lat]); boxes.push([q[0] - 10, q[1] - 10, q[0] + 10, q[1] + 10]); });
+    label(st.home);
+    [...st.places.values()].filter(vis).sort((a, b) => dist(st.home, b) - dist(st.home, a)).slice(0, 9).forEach((p) => label(p));
+    let x = 96; [['Work', '#FF8A2A'], ['Fun', C.pink], ['Home', C.white]].forEach(([l, c]) => { ctx.beginPath(); ctx.arc(x + 17, 1712, 17, 0, 7); ctx.fillStyle = c; ctx.fill(); txt(ctx, l, x + 48, 1726, 38, C.white, TX, 700); x += 260; });
+  });
+  // 4 average
+  mk((ctx, i) => {
+    chrome(ctx, i, N, C.pink, C.ind, 'Average trip', yr);
+    ctx.fillStyle = '#FF8AC0'; ctx.beginPath(); ctx.arc(1020, 440, 260, 0, 7); ctx.fill();
+    txt(ctx, 'Your average trip was', 96, 330, 54, C.ind, TX, 700);
+    txt(ctx, fmt(st.avg), 96, 600, 290, C.ind, HD, 400, 'left', 888);
+    txt(ctx, 'miles round trip', 96, 720, 96, C.ind, HD, 400, 'left', 888);
+    rr(ctx, 96, 1180, 888, 460, 44, C.ind);
+    if (hasTags) {
+      const mx = Math.max(st.work.avg, st.personal.avg);
+      txt(ctx, 'Average work trip', 140, 1260, 32, '#D9D2F5', TX, 500);
+      rr(ctx, 140, 1290, 500 * st.work.avg / mx, 56, 28, C.orange); txt(ctx, fmt(st.work.avg) + ' mi', 140 + 500 * st.work.avg / mx + 24, 1336, 56, C.white);
+      txt(ctx, 'Average fun trip', 140, 1430, 32, '#D9D2F5', TX, 500);
+      rr(ctx, 140, 1460, 500 * st.personal.avg / mx, 56, 28, C.lime); txt(ctx, fmt(st.personal.avg) + ' mi', 140 + 500 * st.personal.avg / mx + 24, 1506, 56, C.white);
+      const r = st.personal.avg / st.work.avg;
+      const line = r > 1.1 ? `Your getaways went ${r.toFixed(1)}× farther than your work trips.` : r < 0.9 ? `Work took you ${(1 / r).toFixed(1)}× farther than your getaways.` : 'Work and fun trips went about the same distance.';
+      wrap(ctx, line, 96, 1730, 888, 48, 62, C.ind, TX, 700);
+    } else if (st.top[0]) {
+      txt(ctx, 'Longest trip', 140, 1260, 32, '#D9D2F5', TX, 500); txt(ctx, short(st.top[0].far), 140, 1350, 80, C.white, HD, 400, 'left', 800); txt(ctx, fmt(st.top[0].miles) + ' mi', 140, 1410, 40, C.lime, TX, 700);
+      txt(ctx, 'Shortest trip', 140, 1500, 32, '#D9D2F5', TX, 500); txt(ctx, short(st.shortest.far), 140, 1580, 64, C.white, HD, 400, 'left', 600); txt(ctx, fmt(st.shortest.miles) + ' mi', 760, 1580, 40, C.lime, TX, 700);
+      wrap(ctx, 'Tag trips as work or personal to see how they compare.', 96, 1730, 888, 40, 54, C.ind, TX, 600);
+    }
+  });
+  // 5 flights
+  mk((ctx, i) => {
+    chrome(ctx, i, N, C.orange, C.ind, 'Time in the air', yr);
+    ctx.save(); ctx.translate(880, 560); ctx.rotate(.6); ctx.scale(4.6, 4.6); ctx.fillStyle = C.ind; ctx.fill(PLANE); ctx.restore();
+    txt(ctx, 'You boarded about', 96, 330, 54, C.ind, TX, 700);
+    txt(ctx, fmt(st.flights), 96, 690, 400, C.ind, HD, 400, 'left', 720);
+    txt(ctx, st.flights === 1 ? 'flight' : 'flights', 96, 850, 150, C.ind);
+    rr(ctx, 96, 1260, 888, 400, 44, C.ind);
+    txt(ctx, `~${fmt(st.hours)} hrs`, 140, 1420, 150, C.orange, HD, 400, 'left', 800);
+    wrap(ctx, `in the air. That's ${(st.hours / 24).toFixed(1)} days above the clouds, or ${fmt(st.hours / 2)} movies back to back.`, 140, 1500, 800, 44, 58, C.white);
+    wrap(ctx, 'Counts each leg you flew as one nonstop flight at about 500 mph.', 96, 1740, 888, 30, 40, C.ind, TX, 500);
+  });
+  // 6 top 5
+  mk((ctx, i) => {
+    chrome(ctx, i, N, C.ind, C.white, 'Top trips', yr);
+    txt(ctx, 'Your top', 96, 330, 124, C.white); txt(ctx, st.top.length > 1 ? `${st.top.length} trips` : 'trip', 96, 450, 124, C.lime);
+    txt(ctx, 'Ranked by miles round trip', 96, 530, 44, '#B9B0DD', TX, 500);
+    let y = 620;
+    st.top.forEach((tr, k) => {
+      const name = short(tr.far), sub = `${fmt(tr.miles)} mi${tr.stops.length > 1 ? ' · ' + tr.stops.length + ' stops' : ''}${tr.tag ? ' · ' + (tr.tag === 'work' ? 'Work' : 'Fun') : ''}`;
+      if (k === 0) { rr(ctx, 96, y, 888, 230, 44, C.lime); txt(ctx, '1', 140, y + 170, 150, C.ind); txt(ctx, name, 270, y + 112, 80, C.ind, HD, 400, 'left', 670); txt(ctx, sub, 270, y + 170, 40, C.ind, TX, 700, 'left', 670); y += 262; }
+      else { txt(ctx, String(k + 1), 140, y + 90, 90, C.pink); txt(ctx, name, 260, y + 62, 60, C.white, HD, 400, 'left', 700); txt(ctx, sub, 260, y + 110, 30, '#B9B0DD', TX, 500); y += 160;
+        if (k < st.top.length - 1) { ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(96, y - 22, 888, 2); } }
+    });
+    if (st.shortest && st.trips.length > 1) wrap(ctx, `Shortest trip: ${short(st.shortest.far)}, ${fmt(st.shortest.miles)} miles.`, 96, 1780, 888, 32, 44, '#B9B0DD');
+  });
+  // 7 moon
+  mk((ctx, i) => {
+    chrome(ctx, i, N, C.night, C.white, 'To the Moon', yr);
+    let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    for (let k = 0; k < 160; k++) { ctx.globalAlpha = rnd() * .6 + .2; ctx.beginPath(); ctx.arc(rnd() * CW, 140 + rnd() * (CH - 140), rnd() * 2.6 + .6, 0, 7); ctx.fillStyle = C.white; ctx.fill(); }
+    ctx.globalAlpha = 1;
+    const pct = st.total / 238855 * 100;
+    txt(ctx, "If you'd flown straight up, you'd be", 96, 330, 46, C.white, TX, 700, 'left', 888);
+    txt(ctx, (pct < 10 ? pct.toFixed(2) : pct.toFixed(1)) + '%', 96, 590, 250, C.lime, HD, 400, 'left', 888);
+    txt(ctx, 'of the way', 96, 700, 96, C.white); txt(ctx, 'to the Moon', 96, 800, 96, C.white);
+    const P = (t) => { const x0 = 206, y0 = 1330, cx = 540, cy = 860, x1 = 886, y1 = 1100; const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    ctx.setLineDash([3, 16]); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); for (let t = 0; t <= 1.001; t += .02) { const p = P(t); t ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 10; ctx.strokeStyle = C.pink; ctx.beginPath(); const end = Math.min(1, Math.max(.01, pct / 100)); for (let t = 0; t <= end; t += .005) { const p = P(t); t ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.stroke();
+    const eg = ctx.createRadialGradient(180, 1300, 10, 206, 1330, 100); eg.addColorStop(0, '#5AA9FF'); eg.addColorStop(1, '#1D4FC4'); ctx.beginPath(); ctx.arc(206, 1330, 96, 0, 7); ctx.fillStyle = eg; ctx.fill();
+    const mg = ctx.createRadialGradient(866, 1080, 5, 886, 1100, 64); mg.addColorStop(0, '#F2F2EA'); mg.addColorStop(1, '#A9A9A0'); ctx.beginPath(); ctx.arc(886, 1100, 62, 0, 7); ctx.fillStyle = mg; ctx.fill();
+    txt(ctx, 'Earth', 206, 1470, 34, 'rgba(255,255,255,.75)', TX, 700, 'center'); txt(ctx, 'Moon', 886, 1210, 34, 'rgba(255,255,255,.75)', TX, 700, 'center');
+    rr(ctx, 96, 1560, 888, 200, 44, '#1A1A3A');
+    wrap(ctx, `Or stay on the ground: that's ${(st.total / 24901).toFixed(2)} laps around the entire Earth.`, 140, 1645, 800, 44, 58, C.white);
+  });
+  // 8 fun facts
+  mk((ctx, i) => {
+    chrome(ctx, i, N, C.blue, C.white, 'Fun facts', yr);
+    txt(ctx, 'With those', 96, 320, 112, C.white); txt(ctx, 'miles you', 96, 430, 112, C.white); txt(ctx, 'could have…', 96, 540, 112, C.lime, HD, 400, 'left', 888);
+    const tiles = [[fmt(st.total / 72), 'days of walking, nonstop, no sleep', C.lime, C.ind], [fmt(st.total / 250) + '×', 'trips up to the Space Station', C.pink, C.ind],
+      [fmt(st.total / 2800) + '×', 'road trips coast to coast', C.ind, C.orange], [fmt(st.total * 5280 / 29032), 'Mount Everests stacked up', C.white, C.blue]];
+    tiles.forEach(([big, lab, bg, fg], k) => { const x = 96 + (k % 2) * 457, y = 650 + Math.floor(k / 2) * 457; rr(ctx, x, y, 431, 431, 44, bg);
+      txt(ctx, big, x + 40, y + 150, 110, fg, HD, 400, 'left', 351); wrap(ctx, lab, x + 40, y + 230, 351, 40, 50, bg === C.ind ? C.white : C.ind, TX, 700); });
+    rr(ctx, 96, 1600, 888, 190, 44, 'rgba(255,255,255,.14)');
+    const n = st.places.size, c = st.countries.size;
+    wrap(ctx, `You visited ${plural(n, 'place', 'places')}${c > 1 ? ' in ' + plural(c, 'country', 'countries') : ''}${st.farthest ? ', the farthest being ' + short(st.farthest) + ', ' + fmt(dist(st.home, st.farthest)) + ' miles from home' : ''}.`, 140, 1680, 800, 40, 52, C.white);
+  });
+  // 9 summary
+  mk((ctx, i) => {
+    chrome(ctx, i, N, C.cream, C.ind, who || 'Travel', `${yr} Travel Wrapped`);
+    txt(ctx, `${who ? who + "'s" : 'My'} ${yr}`, 96, 320, 120, C.ind, HD, 400, 'left', 888); txt(ctx, 'in travel', 96, 440, 120, C.pink);
+    rr(ctx, 96, 520, 888, 330, 44, C.ind); txt(ctx, 'Total miles', 148, 600, 32, '#D9D2F5', TX, 500); txt(ctx, fmt(st.total), 148, 790, 200, C.lime, HD, 400, 'left', 790);
+    const cells = [['Trips', fmt(st.trips.length), C.pink, C.ind], ['Flights', '~' + fmt(st.flights), C.orange, C.ind], ['Avg trip (mi)', fmt(st.avg), C.lime, C.ind], ['To the Moon', (st.total / 2388.55).toFixed(1) + '%', C.blue, C.white]];
+    cells.forEach(([l, v, bg, fg], k) => { const x = 96 + (k % 2) * 456, y = 876 + Math.floor(k / 2) * 236; rr(ctx, x, y, 432, 212, 40, bg); txt(ctx, l, x + 40, y + 62, 32, fg, TX, 500); txt(ctx, v, x + 40, y + 170, 96, fg, HD, 400, 'left', 352); });
+    ctx.fillStyle = C.ind; ctx.fillRect(96, 1420, 888, 4);
+    txt(ctx, 'Farthest place', 96, 1500, 32, C.ind, TX, 500); txt(ctx, st.farthest ? short(st.farthest) : '—', 96, 1580, 60, C.ind, HD, 400, 'left', 420);
+    const st2 = st.countries.size > 1 ? ['Countries', fmt(st.countries.size)] : ['Places visited', fmt(st.places.size)];
+    txt(ctx, st2[0], 556, 1500, 32, C.ind, TX, 500); txt(ctx, st2[1], 556, 1580, 60, C.ind);
+    if (st.states.size > 1) { txt(ctx, 'US states', 96, 1680, 32, C.ind, TX, 500); txt(ctx, fmt(st.states.size), 96, 1760, 60, C.ind); }
+  });
+  return out;
+}
+function emptyCard() {
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH; const ctx = c.getContext('2d');
+  ctx.fillStyle = C.ind; ctx.fillRect(0, 0, CW, CH);
+  txt(ctx, 'Add your', 96, 820, 130, C.white); txt(ctx, 'home and', 96, 950, 130, C.white); txt(ctx, 'a trip', 96, 1080, 130, C.lime);
+  wrap(ctx, 'Your Travel Wrapped cards will appear here.', 96, 1200, 820, 48, 62, C.white);
+  return [c];
+}
+
+/* ---------- deck ---------- */
+const deck = document.getElementById('deck');
+let blobs = [], urls = [], bgs = [], idx = 0;
+function setIdx(k) { idx = Math.max(0, Math.min(blobs.length - 1, k)); document.getElementById('deckCount').textContent = `Card ${idx + 1} of ${blobs.length}`; }
+function go(k) { setIdx(k); const f = deck.children[idx]; if (f) deck.scrollTo({left: f.offsetLeft - deck.offsetLeft - (deck.clientWidth - f.clientWidth) / 2}); }
+deck.addEventListener('scroll', () => { const mid = deck.scrollLeft + deck.clientWidth / 2; let best = 0, bd = 1e9; [...deck.children].forEach((f, k) => { const d = Math.abs(f.offsetLeft - deck.offsetLeft + f.clientWidth / 2 - mid); if (d < bd) { bd = d; best = k; } }); setIdx(best); }, {passive: true});
+deck.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { go(idx + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(idx - 1); e.preventDefault(); } });
+document.getElementById('prev').onclick = () => go(idx - 1);
+document.getElementById('next').onclick = () => go(idx + 1);
+const CAPS = ['Cover', 'Total miles', 'Your map', 'Average trip', 'Flights', 'Top trips', 'To the Moon', 'Fun facts', 'Summary'];
+let gen = 0;
+async function renderDeck(st) {
+  const my = ++gen;
+  const canv = st.trips.length && st.home ? cards(st) : emptyCard();
+  const bs = await Promise.all(canv.map((c) => new Promise((r) => c.toBlob(r, 'image/png'))));
+  if (my !== gen) return;
+  urls.forEach((u) => URL.revokeObjectURL(u));
+  blobs = bs; urls = bs.map((b) => URL.createObjectURL(b));
+  const keep = idx;
+  deck.replaceChildren(...urls.map((u, k) => { const f = document.createElement('figure'); const img = document.createElement('img'); img.src = u; img.alt = canv.length > 1 ? `Story card ${k + 1}: ${CAPS[k]}` : 'Empty story card'; const fc = document.createElement('figcaption'); fc.textContent = canv.length > 1 ? `${k + 1}. ${CAPS[k]}` : ''; img.style.cursor = 'zoom-in'; img.onclick = () => openViewer(k); f.append(img, fc); return f; }));
+  setIdx(keep);
+  document.getElementById('viewBtn').disabled = canv.length < 2; bgs = canv.map((c) => { const d = c.getContext('2d').getImageData(4, CH - 4, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; });
+}
+
+/* ---------- full-screen viewer ---------- */
+const vw = document.getElementById('viewer'), vimg = document.getElementById('vimg');
+let vk = 0, tx0 = null;
+function showV(k) { vk = Math.max(0, Math.min(urls.length - 1, k)); vimg.src = urls[vk]; vimg.alt = `Story card ${vk + 1}: ${CAPS[vk]}`; vw.style.background = bgs[vk] || '#000'; document.getElementById('vcount').textContent = `${vk + 1} / ${urls.length}`; }
+function openViewer(k) { if (urls.length < 2) return; vw.classList.remove('clean'); showV(k); vw.hidden = false; document.body.style.overflow = 'hidden'; document.getElementById('vclose').focus(); }
+function closeViewer() { vw.hidden = true; document.body.style.overflow = ''; go(vk); }
+document.getElementById('viewBtn').onclick = () => openViewer(idx);
+document.getElementById('vclose').onclick = (e) => { e.stopPropagation(); closeViewer(); };
+document.getElementById('vprev').onclick = (e) => { e.stopPropagation(); showV(vk - 1); };
+document.getElementById('vnext').onclick = (e) => { e.stopPropagation(); showV(vk + 1); };
+vimg.onclick = () => vw.classList.toggle('clean');
+vw.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeViewer(); if (e.key === 'ArrowRight') showV(vk + 1); if (e.key === 'ArrowLeft') showV(vk - 1); });
+vw.addEventListener('touchstart', (e) => { tx0 = e.touches[0].clientX; }, {passive: true});
+vw.addEventListener('touchend', (e) => { if (tx0 == null) return; const dx = e.changedTouches[0].clientX - tx0; tx0 = null; if (Math.abs(dx) > 50) showV(vk + (dx < 0 ? 1 : -1)); }, {passive: true});
+
+/* ---------- wiring ---------- */
+const nameEl = document.getElementById('name'), yearEl = document.getElementById('year');
+nameEl.value = S.name || ''; yearEl.value = S.year || new Date().getFullYear();
+nameEl.addEventListener('input', () => { S.name = nameEl.value; update(); });
+yearEl.addEventListener('input', () => { S.year = +yearEl.value || ''; update(); });
+combo(document.getElementById('homeCombo'), 'home', () => S.home, (c) => { S.home = c; renderTrips(); update(); }, 'Search a city or airport');
+document.getElementById('addTrip').onclick = () => { S.trips.push({tag: '', mode: 'fly', stops: [''], back: true}); renderTrips(); update(); const ins = tripsEl.querySelectorAll('.trip'); const last = ins[ins.length - 1]; last.scrollIntoView({block: 'center'}); last.querySelector('.combo input').focus({preventScroll: true}); };
+const exBar = document.getElementById('exampleBar');
+document.getElementById('clearEx').onclick = () => { S = {name: '', year: S.year || new Date().getFullYear(), home: '', trips: [{tag: '', mode: 'fly', stops: [''], back: true}]}; nameEl.value = ''; const h = document.getElementById('home'); h.value = ''; renderTrips(); update(); h.focus(); };
+let tmr;
+function update() {
+  exBar.hidden = !S.example;
+  const st = compute();
+  updateLegs(st);
+  document.getElementById('t-miles').textContent = fmt(st.total);
+  document.getElementById('t-trips').textContent = fmt(st.trips.length);
+  document.getElementById('t-flights').textContent = fmt(st.flights);
+  document.getElementById('t-avg').textContent = fmt(st.avg);
+  document.getElementById('m-miles').textContent = fmt(st.total) + ' mi'; document.getElementById('m-trips').textContent = plural(st.trips.length, 'trip', 'trips');
+  persist();
+  clearTimeout(tmr); tmr = setTimeout(() => renderDeck(compute()), 350);
+}
+renderTrips();
+const markEdited = () => { if (S.example) { S.example = false; } };
+document.getElementById('builder').addEventListener('change', markEdited, true);
+document.getElementById('builder').addEventListener('click', (e) => { if (e.target.closest('button') && e.target.id !== 'clearEx') markEdited(); }, true);
+Promise.all(['400 100px "Archivo Black"', '500 40px "Inter Tight"', '700 40px "Inter Tight"', '800 40px "Inter Tight"'].map((f) => document.fonts.load(f).catch(() => {}))).then(() => update());
+update();
+}
+</script>
+
+</body></html>
