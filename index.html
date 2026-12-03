@@ -126,6 +126,13 @@ input:focus{border-color:var(--lime)}
 @media(max-width:600px){.totals{grid-template-columns:repeat(2,minmax(0,1fr))}.route li{grid-template-columns:minmax(0,1fr) auto}.route li .leg{grid-column:1;grid-row:2;margin-top:-4px}.hero .rings{width:220px;height:220px;right:-110px;top:-60px;border-width:30px}}
 
 .mbar{display:none}
+.rec{position:fixed;inset:0;z-index:110;background:#0E0628;overflow:auto;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.rec-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;max-width:760px}
+.rec canvas{height:min(62dvh,560px);width:auto;aspect-ratio:9/16;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.rec-side{flex:1 1 260px;max-width:340px}
+.rec-bar{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:10px 0}
+.rec-bar i{display:block;height:100%;width:0;background:var(--lime);border-radius:5px}
+.rec .actions a{text-decoration:none;display:inline-flex;align-items:center}
 .viewer{position:fixed;inset:0;z-index:100;display:grid;place-items:center}
 .viewer canvas{display:block;height:auto;width:min(100vw,calc(100dvh * 9 / 16));aspect-ratio:9/16}
 .vbar{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px));color:#fff;font-weight:600;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.6);transition:opacity .2s}
@@ -197,7 +204,9 @@ input:focus{border-color:var(--lime)}
           <button type="button" class="btn ghost" id="next" aria-label="Next card">›</button>
         </div>
         <div class="actions">
-          <button type="button" class="btn lime" id="viewBtn">Open full screen</button>
+          <button type="button" class="btn lime" id="videoBtn">Save as video</button>
+          <button type="button" class="btn ghost" id="shareBtn">Share card</button>
+          <button type="button" class="btn ghost" id="viewBtn">Full screen</button>
         </div>
         <div class="toast" id="toast" role="status"></div>
         <p class="note">Tap any card to open it full screen, then take a screenshot. Swipe to move between cards.</p>
@@ -208,8 +217,20 @@ input:focus{border-color:var(--lime)}
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Full-screen card" tabindex="-1">
   <canvas id="vimg" width="1080" height="1920" role="img"></canvas>
-  <div class="vbar top"><span id="vcount">1 / 11</span><span><button type="button" id="vreplay" aria-label="Replay animation">↻</button> <button type="button" id="vclose" aria-label="Close">×</button></span></div>
+  <div class="vbar top"><span id="vcount">1 / 11</span><span><button type="button" id="vshare" aria-label="Share this card">⇪</button> <button type="button" id="vreplay" aria-label="Replay animation">↻</button> <button type="button" id="vclose" aria-label="Close">×</button></span></div>
   <div class="vbar bottom"><button type="button" id="vprev" aria-label="Previous card">‹</button><span>Screenshot now · tap the card to hide buttons</span><button type="button" id="vnext" aria-label="Next card">›</button></div>
+</div>
+
+<div class="rec" id="rec" hidden role="dialog" aria-modal="true" aria-labelledby="recTitle">
+  <div class="rec-box">
+    <canvas id="recCanvas" width="720" height="1280" aria-hidden="true"></canvas>
+    <div class="rec-side">
+      <h2 id="recTitle">Making your video…</h2>
+      <div class="rec-bar"><i id="recFill"></i></div>
+      <p id="recNote" class="sub">Keep this screen open.</p>
+      <div class="actions"><button type="button" class="btn lime" id="recShare" hidden>Share video</button><a class="btn ghost" id="recDl" hidden>Save video</a><button type="button" class="btn ghost" id="recCancel">Cancel</button></div>
+    </div>
+  </div>
 </div>
 
 <div class="mbar" aria-live="polite"><b id="m-miles">0 mi</b><span id="m-trips">0 trips</span><a href="#d-h">See my cards</a></div>
@@ -840,7 +861,7 @@ function chrome(ctx, i, n, bg, ink, left, right) {
   const gap = 10, w = (CW - 120 - gap * (n - 1)) / n;
   for (let k = 0; k < n; k++) { ctx.globalAlpha = k < i ? 1 : .25; rr(ctx, 60 + k * (w + gap), 52, w, 8, 4, ink, true); if (k === i) { ctx.globalAlpha = 1; rr(ctx, 60 + k * (w + gap), 52, w * clamp01(A / 0.9), 8, 4, ink, true); } }
   ctx.globalAlpha = .85; font(ctx, 30, TX, 700); ctx.fillStyle = ink; ctx.textAlign = 'left';
-  ctx.letterSpacing = '2px'; ctx.fillText(left.toUpperCase(), 60, 118); ctx.textAlign = 'right'; ctx.fillText(String(right).toUpperCase(), CW - 60, 118); ctx.letterSpacing = '0px'; ctx.globalAlpha = 1;
+  ctx.letterSpacing = '2px'; ctx.fillText(left.toUpperCase(), 60, 118); ctx.textAlign = 'right'; ctx.fillText(String(right).toUpperCase(), CW - 60, 118); ctx.letterSpacing = '0px'; ctx.globalAlpha = .6; font(ctx, 28, TX, 700); ctx.textAlign = 'center'; ctx.fillText('travel-wrapped.app', CW / 2, CH - 46); ctx.globalAlpha = 1;
 }
 function plane(ctx, x, y, ang, sc, color) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(sc, sc); ctx.fillStyle = color; ctx.fill(PLANE); ctx.restore(); }
 const bez = (t, a, b, c, d) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
@@ -1248,7 +1269,7 @@ function play(k) {
   const finish = () => { A = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; FNS[k] && FNS[k](ctx); };
   if (!FNS[k] || !(window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches)) { finish(); return; }
   const t0 = performance.now(), D = 1700;
-  const step = (now) => { let p = Math.min(1, (now - t0) / D); A = p; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; try { FNS[k](ctx); } catch (e) { p = 1; } if (p < 1) raf = requestAnimationFrame(step); else finish(); };
+  const step = (now) => { let p = Math.max(0, Math.min(1, (now - t0) / D)); A = p; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; try { FNS[k](ctx); } catch (e) { p = 1; } if (p < 1) raf = requestAnimationFrame(step); else finish(); };
   raf = requestAnimationFrame(step);
 }
 function showV(k) { vk = Math.max(0, Math.min(urls.length - 1, k)); play(vk); vimg.setAttribute('aria-label', `Story card ${vk + 1}: ${CAPS[vk]}`); vw.style.background = bgs[vk] || '#000'; document.getElementById('vcount').textContent = `${vk + 1} / ${urls.length}`; }
@@ -1404,6 +1425,71 @@ document.getElementById('impCopy').onclick = async (e) => {
   try { await navigator.clipboard.writeText(t); b.textContent = 'Copied ✓'; } catch (err) { document.querySelector('.imp-prompt').open = true; b.textContent = 'Copy it from below'; }
   setTimeout(() => { b.textContent = 'Copy email prompt'; }, 2500);
 };
+
+/* ---------- share & video ---------- */
+const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => (t.textContent = ''), 4000); };
+const baseName = () => ((S.name || '').trim().replace(/[^\w-]+/g, '-').toLowerCase() || 'my') + '-travel-wrapped';
+function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+async function shareFile(blob, name, type) {
+  const file = new File([blob], name, {type});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: 'My Travel Wrapped'}); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  downloadBlob(blob, name); toast('Saved to your downloads.');
+}
+const shareCard = (k) => { if (blobs[k]) shareFile(blobs[k], `${baseName()}-${k + 1}.png`, 'image/png'); };
+document.getElementById('shareBtn').onclick = () => shareCard(idx);
+document.getElementById('vshare').onclick = (e) => { e.stopPropagation(); shareCard(vk); };
+
+const REC_MIME = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => { try { return window.MediaRecorder && MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+const recEl = document.getElementById('rec'), recCv = document.getElementById('recCanvas');
+const videoBtn = document.getElementById('videoBtn');
+if (!REC_MIME || !recCv.captureStream) videoBtn.hidden = true;
+let recCancel = null, recUrl = null;
+async function makeVideo() {
+  if (FNS.length < 2) return;
+  const ctx = recCv.getContext('2d'), sc = recCv.width / CW;
+  const fill = document.getElementById('recFill'), note = document.getElementById('recNote'), title = document.getElementById('recTitle');
+  const shareB = document.getElementById('recShare'), dl = document.getElementById('recDl'), cancelB = document.getElementById('recCancel');
+  shareB.hidden = dl.hidden = true; cancelB.textContent = 'Cancel'; title.textContent = 'Making your video…'; fill.style.width = '0%';
+  recEl.hidden = false; document.body.style.overflow = 'hidden';
+  const draw = (k, a) => { A = a; ctx.setTransform(sc, 0, 0, sc, 0, 0); ctx.globalAlpha = 1; FNS[k](ctx); };
+  const n = FNS.length, PER = 3000, ANIM = 1700, total = n * PER;
+  draw(0, 0);
+  const stream = recCv.captureStream(30), chunks = [];
+  let mr; try { mr = new MediaRecorder(stream, {mimeType: REC_MIME, videoBitsPerSecond: 6000000}); } catch (e) { mr = new MediaRecorder(stream); }
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise((r) => { mr.onstop = r; });
+  let cancelled = false; recCancel = () => { cancelled = true; };
+  mr.start(250);
+  const t0 = performance.now();
+  await new Promise((res) => {
+    const step = (now) => {
+      if (cancelled) return res();
+      const t = Math.max(0, now - t0);
+      if (t >= total) { draw(n - 1, 1); return res(); }
+      const k = Math.floor(t / PER); draw(k, Math.min(1, (t - k * PER) / ANIM));
+      fill.style.width = (t / total * 100).toFixed(1) + '%';
+      note.textContent = `Card ${k + 1} of ${n} · about ${Math.ceil((total - t) / 1000)}s left. Keep this screen open.`;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  await new Promise((r) => setTimeout(r, 400));
+  mr.stop(); await stopped; stream.getTracks().forEach((t) => t.stop()); A = 1; recCancel = null;
+  if (cancelled) { closeRec(); return; }
+  const type = (mr.mimeType || REC_MIME).split(';')[0], ext = type.includes('mp4') ? 'mp4' : 'webm';
+  const blob = new Blob(chunks, {type}), name = `${baseName()}.${ext}`;
+  fill.style.width = '100%'; title.textContent = 'Your video is ready'; note.textContent = ext === 'mp4' ? 'Share it straight to your story, or save it to your phone.' : 'Saved as WebM. If Instagram won’t take it, try Safari on iPhone.';
+  if (recUrl) URL.revokeObjectURL(recUrl); recUrl = URL.createObjectURL(blob);
+  dl.href = recUrl; dl.download = name; dl.hidden = false;
+  const file = new File([blob], name, {type});
+  if (navigator.canShare && navigator.canShare({files: [file]})) { shareB.hidden = false; shareB.onclick = async () => { try { await navigator.share({files: [file], title: 'My Travel Wrapped'}); } catch (e) {} }; }
+  cancelB.textContent = 'Done';
+}
+function closeRec() { if (recCancel) recCancel(); recEl.hidden = true; document.body.style.overflow = ''; }
+videoBtn.onclick = makeVideo;
+document.getElementById('recCancel').onclick = closeRec;
 
 /* ---------- wiring ---------- */
 const nameEl = document.getElementById('name'), yearEl = document.getElementById('year');
