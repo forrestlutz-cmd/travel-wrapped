@@ -97,11 +97,37 @@ input:focus{border-color:var(--lime)}
 .decknav{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
 .decknav .count{margin-right:auto;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .toast{font-size:14px;color:var(--lime);min-height:20px;margin-top:8px}
+.import{margin-top:14px;background:#120930;border:1.5px solid var(--line);border-radius:16px}
+.import>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:700}
+.import>summary::-webkit-details-marker{display:none}
+.import>summary .ic{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:var(--pink);color:#160B38;display:grid;place-items:center;font:400 18px/1 "Archivo Black"}
+.import>summary small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.import>summary::after{content:"+";margin-left:auto;font:400 22px "Archivo Black";color:var(--muted)}
+.import[open]>summary::after{content:"–"}
+.imp-body{padding:0 16px 16px}
+.imp-steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-bottom:12px}
+.imp-card{background:var(--panel2);border-radius:12px;padding:12px}
+.imp-card h3{margin:0 0 4px;font-size:15px}
+.imp-card p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.btn.sm{min-height:38px;padding:8px 14px;font-size:14px}
+.imp-body textarea{width:100%;min-height:120px;font:500 14px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:#0C0624;border:1.5px solid var(--line);border-radius:12px;padding:10px;resize:vertical}
+.imp-body textarea:focus{border-color:var(--lime);outline:none}
+.imp-file{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.imp-file input{font:500 14px "Inter Tight";color:var(--muted);max-width:100%}
+.imp-mode{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;font-weight:600;margin:6px 0 10px}
+.imp-mode input{accent-color:var(--lime)}
+.imp-prev{font-size:14px;margin:8px 0 10px}
+.imp-prev ol{margin:6px 0 0;padding-left:22px;max-height:220px;overflow:auto}
+.imp-prev li{margin:2px 0}
+.imp-prev .bad{color:#FF9EC6}
+.imp-prev .sumline{font-weight:700}
+.imp-prompt{margin-top:10px;font-size:13px;color:var(--muted)}
+.imp-prompt pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0C0624;border-radius:10px;padding:10px;margin:6px 0 0;font:500 13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
 @media(max-width:600px){.totals{grid-template-columns:repeat(2,minmax(0,1fr))}.route li{grid-template-columns:minmax(0,1fr) auto}.route li .leg{grid-column:1;grid-row:2;margin-top:-4px}.hero .rings{width:220px;height:220px;right:-110px;top:-60px;border-width:30px}}
 
 .mbar{display:none}
 .viewer{position:fixed;inset:0;z-index:100;display:grid;place-items:center}
-.viewer img{max-width:100vw;max-height:100dvh;width:auto;height:100dvh;object-fit:contain;display:block}
+.viewer canvas{display:block;height:auto;width:min(100vw,calc(100dvh * 9 / 16));aspect-ratio:9/16}
 .vbar{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px));color:#fff;font-weight:600;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.6);transition:opacity .2s}
 .vbar.top{top:0;padding-top:calc(12px + env(safe-area-inset-top,0px))}
 .vbar.bottom{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
@@ -126,13 +152,29 @@ input:focus{border-color:var(--lime)}
     <section class="panel" id="builder" aria-labelledby="b-h">
       <h2 id="b-h">Your trips</h2>
       <p class="sub">Start from home, add each place you went in order, and we'll bring you back. Multi-city trips just get more stops.</p>
-      <div class="example" id="exampleBar"><span>Here’s a sample trip, Charlotte to San Diego. Change it to your own, or clear it.</span><button type="button" id="clearEx">Clear sample</button></div>
+      <div class="example" id="exampleBar"><span>Here’s a sample trip, San Diego to Wilmington, NC. Change it to your own, or clear it.</span><button type="button" id="clearEx">Clear sample</button></div>
       <div class="row2">
         <div><label class="f" for="name">Your first name</label><input type="text" id="name" autocomplete="given-name" placeholder="e.g. Sam"></div>
         <div><label class="f" for="year">Year</label><input type="number" id="year" inputmode="numeric" min="2000" max="2100"></div>
       </div>
       <label class="f" for="home">Home base</label>
       <div class="combo" id="homeCombo"></div>
+      <details class="import" id="importBox">
+        <summary><span class="ic" aria-hidden="true">↑</span><span>Import trips<small>From a spreadsheet, or pulled from your email by an AI assistant</small></span></summary>
+        <div class="imp-body">
+          <div class="imp-steps">
+            <div class="imp-card"><h3>Have a spreadsheet?</h3><p>Use one row per trip. Grab the template to see the columns.</p><button type="button" class="btn ghost sm" id="impTpl">Download template</button></div>
+            <div class="imp-card"><h3>Trips in your email?</h3><p>Paste this prompt into Claude or another assistant connected to your email, then paste its answer below.</p><button type="button" class="btn ghost sm" id="impCopy">Copy email prompt</button></div>
+          </div>
+          <details class="imp-prompt"><summary>See the email prompt</summary><pre id="impPrompt"></pre></details>
+          <label class="f" for="impText" style="margin-top:12px">Paste rows (from Sheets, Excel or the assistant)</label>
+          <textarea id="impText" spellcheck="false" placeholder="Stops,Type,Mode&#10;SAN,Personal,Flew&#10;SYD > SAN,Personal,Flew&#10;JFK,Work,Flew"></textarea>
+          <div class="imp-file"><label class="f" for="impFile" style="margin:0">Or upload a file</label><input type="file" id="impFile" accept=".csv,.tsv,.txt,.xlsx,.xls"></div>
+          <div class="imp-prev" id="impPrev" aria-live="polite"></div>
+          <div class="imp-mode" role="radiogroup" aria-label="Import mode"><label><input type="radio" name="impMode" value="add" checked> Add to my trips</label><label><input type="radio" name="impMode" value="replace"> Replace my trips</label></div>
+          <button type="button" class="btn lime" id="impGo" disabled>Import trips</button>
+        </div>
+      </details>
       <div id="trips"></div>
       <button type="button" class="addtrip" id="addTrip"><span class="plus" aria-hidden="true">+</span><span><b>Add another trip</b><small>Add as many as you took this year</small></span></button>
       <p class="note">Search by city or airport code. If your town isn't listed, pick the nearest big airport. Miles are straight-line distances between stops, so connecting flights add a little more in real life.</p>
@@ -150,7 +192,7 @@ input:focus{border-color:var(--lime)}
         </div>
         <div class="deck" id="deck" tabindex="0" aria-label="Story cards"></div>
         <div class="decknav">
-          <span class="count" id="deckCount">Card 1 of 9</span>
+          <span class="count" id="deckCount">Card 1 of 11</span>
           <button type="button" class="btn ghost" id="prev" aria-label="Previous card">‹</button>
           <button type="button" class="btn ghost" id="next" aria-label="Next card">›</button>
         </div>
@@ -165,8 +207,8 @@ input:focus{border-color:var(--lime)}
 </main>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Full-screen card" tabindex="-1">
-  <img id="vimg" alt="">
-  <div class="vbar top"><span id="vcount">1 / 9</span><button type="button" id="vclose" aria-label="Close">×</button></div>
+  <canvas id="vimg" width="1080" height="1920" role="img"></canvas>
+  <div class="vbar top"><span id="vcount">1 / 11</span><span><button type="button" id="vreplay" aria-label="Replay animation">↻</button> <button type="button" id="vclose" aria-label="Close">×</button></span></div>
   <div class="vbar bottom"><button type="button" id="vprev" aria-label="Previous card">‹</button><span>Screenshot now · tap the card to hide buttons</span><button type="button" id="vnext" aria-label="Next card">›</button></div>
 </div>
 
@@ -625,16 +667,17 @@ const dist = (a, b) => { const r = Math.PI / 180, la1 = a.lat * r, la2 = b.lat *
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
-const EXAMPLE = {example: true, name: '', year: 2026, home: 'CLT', trips: [
-  {tag: '', mode: 'fly', stops: ['SAN'], back: true}
+const EXAMPLE = {example: true, name: '', year: 2026, home: 'SAN', trips: [
+  {tag: '', mode: 'fly', stops: ['ILM'], back: true}
 ]};
 const KEY = 'travelWrapped.v2';
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || !Array.isArray(S.trips)) S = JSON.parse(JSON.stringify(EXAMPLE));
+if (!S || !Array.isArray(S.trips) || S.example) S = JSON.parse(JSON.stringify(EXAMPLE));
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- search combobox ---------- */
+const ALIAS = {'scottsdale': 'PHX', 'tempe': 'PHX', 'gilbert': 'AZA', 'mesa': 'AZA', 'chandler': 'PHX', 'sedona': 'FLG', 'grand canyon': 'FLG', 'anaheim': 'SNA', 'irvine': 'SNA', 'newport beach': 'SNA', 'disneyland': 'SNA', 'la jolla': 'SAN', 'carlsbad': 'SAN', 'temecula': 'SAN', 'santa monica': 'LAX', 'malibu': 'LAX', 'hollywood': 'LAX', 'pasadena': 'BUR', 'palm desert': 'PSP', 'coachella': 'PSP', 'napa': 'STS', 'sonoma': 'STS', 'lake tahoe': 'RNO', 'tahoe': 'RNO', 'yosemite': 'FAT', 'big sur': 'MRY', 'carmel': 'MRY', 'fort worth': 'DFW', 'grapevine': 'DFW', 'arlington': 'DFW', 'brooklyn': 'JFK', 'manhattan': 'LGA', 'nyc': 'JFK', 'new york city': 'JFK', 'hamptons': 'ISP', 'jersey city': 'EWR', 'washington': 'DCA', 'dc': 'DCA', 'arlington va': 'DCA', 'miami beach': 'MIA', 'st. petersburg': 'TPA', 'st pete': 'TPA', 'clearwater': 'TPA', 'naples': 'RSW', 'sanibel': 'RSW', 'cape coral': 'RSW', 'boca raton': 'PBI', 'disney world': 'MCO', 'hilton head': 'SAV', 'outer banks': 'ORF', 'virginia beach': 'ORF', 'durham': 'RDU', 'chapel hill': 'RDU', 'vegas': 'LAS', 'la': 'LAX', 'sf': 'SFO', 'bay area': 'SFO', 'silicon valley': 'SJC', 'philly': 'PHL', 'nola': 'MSY', 'park city': 'SLC', 'boulder': 'DEN', 'vail': 'EGE', 'breckenridge': 'DEN', 'oahu': 'HNL', 'waikiki': 'HNL', 'honolulu': 'HNL', 'maui': 'OGG', 'kauai': 'LIH', 'big island': 'KOA', 'cabo': 'SJD', 'cabo san lucas': 'SJD', 'tulum': 'CUN', 'playa del carmen': 'CUN', 'riviera maya': 'CUN', 'san miguel de allende': 'BJX', 'london': 'LHR', 'paris': 'CDG', 'rome': 'FCO', 'tokyo': 'HND', 'kyoto': 'KIX', 'amalfi': 'NAP', 'amalfi coast': 'NAP', 'tuscany': 'FLR', 'lake como': 'MXP', 'como': 'MXP', 'cinque terre': 'PSA', 'ios': 'JTR', 'paros': 'JMK', 'cancun': 'CUN', 'whistler': 'YVR', 'banff': 'YYC', 'toronto': 'YYZ', 'montreal': 'YUL', 'machu picchu': 'CUZ', 'patagonia': 'PUQ', 'phuket': 'HKT', 'bali': 'DPS', 'sydney': 'SYD', 'gold coast': 'OOL', 'great barrier reef': 'CNS', 'queenstown': 'ZQN'};
 function search(q) {
   q = q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   if (!q) return [];
@@ -647,6 +690,7 @@ function search(q) {
     else if (a.key.includes(q)) s = 20;
     if (s) out.push([s, a]);
   }
+  for (const [k, c] of Object.entries(ALIAS)) { if (AP[c] && (k === q || (q.length > 2 && k.startsWith(q)))) { const ex = out.find((x) => x[1] === AP[c]); const sc = k === q ? 95 : 55; if (ex) ex[0] = Math.max(ex[0], sc); else out.push([sc, AP[c]]); } }
   return out.sort((x, y) => y[0] - x[0] || x[1].city.localeCompare(y[1].city)).slice(0, 8).map((x) => x[1]);
 }
 function combo(host, id, getCode, setCode, placeholder) {
@@ -776,29 +820,162 @@ const LANDFC = {type: 'FeatureCollection', features: LAND.map((c) => ({type: 'Fe
 const PLANE = new Path2D('M0,-34 L8,-10 L40,6 L40,14 L8,6 L6,28 L16,36 L16,42 L0,38 L-16,42 L-16,36 L-6,28 L-8,6 L-40,14 L-40,6 L-8,-10 Z');
 function font(ctx, size, f = HD, w = 400) { ctx.font = `${w} ${size}px ${f}`; }
 function fit(ctx, str, maxW, size, f = HD, w = 400, min = 40) { font(ctx, size, f, w); while (ctx.measureText(str).width > maxW && size > min) { size -= 4; font(ctx, size, f, w); } return size; }
-function txt(ctx, str, x, y, size, color, f = HD, w = 400, align = 'left', maxW) { if (maxW) size = fit(ctx, str, maxW, size, f, w); else font(ctx, size, f, w); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(str, x, y); return size; }
+let A = 1;
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const eo = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+const rev = (y) => (A >= 1 ? 1 : eo((A - (y / CH) * 0.42) / 0.38));
+const cnt = (n, dec = 0) => { const v = n * eo((A - 0.12) / 0.62); return dec ? v.toFixed(dec) : fmt(v); };
+function shown(ctx, y, draw) { const r = rev(y); if (r <= 0) return; if (r >= 1) { draw(); return; } ctx.save(); ctx.globalAlpha *= r; ctx.translate(0, (1 - r) * 40); draw(); ctx.restore(); }
+function txt(ctx, str, x, y, size, color, f = HD, w = 400, align = 'left', maxW) { if (maxW) size = fit(ctx, str, maxW, size, f, w); else font(ctx, size, f, w); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; shown(ctx, y, () => ctx.fillText(str, x, y)); return size; }
 function wrap(ctx, str, x, y, maxW, size, lh, color, f = TX, w = 500) {
   font(ctx, size, f, w); ctx.fillStyle = color; ctx.textAlign = 'left';
   const words = String(str).split(' '); let line = '';
-  for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = wd; } else line = t; }
-  if (line) { ctx.fillText(line, x, y); y += lh; }
+  for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && line) { { const yy = y, ln = line; shown(ctx, yy, () => ctx.fillText(ln, x, yy)); } y += lh; line = wd; } else line = t; }
+  if (line) { const yy = y, ln = line; shown(ctx, yy, () => ctx.fillText(ln, x, yy)); y += lh; }
   return y;
 }
-function rr(ctx, x, y, w, h, r, color) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = color; ctx.fill(); }
+function rr(ctx, x, y, w, h, r, color, still) { const d = () => { ctx.beginPath(); ctx.roundRect(x, y, Math.max(w, 0.1), h, r); ctx.fillStyle = color; ctx.fill(); }; if (still) d(); else shown(ctx, y + h, d); }
 function chrome(ctx, i, n, bg, ink, left, right) {
   ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, CH);
   const gap = 10, w = (CW - 120 - gap * (n - 1)) / n;
-  for (let k = 0; k < n; k++) { ctx.globalAlpha = k <= i ? 1 : .25; rr(ctx, 60 + k * (w + gap), 52, w, 8, 4, ink); }
+  for (let k = 0; k < n; k++) { ctx.globalAlpha = k < i ? 1 : .25; rr(ctx, 60 + k * (w + gap), 52, w, 8, 4, ink, true); if (k === i) { ctx.globalAlpha = 1; rr(ctx, 60 + k * (w + gap), 52, w * clamp01(A / 0.9), 8, 4, ink, true); } }
   ctx.globalAlpha = .85; font(ctx, 30, TX, 700); ctx.fillStyle = ink; ctx.textAlign = 'left';
   ctx.letterSpacing = '2px'; ctx.fillText(left.toUpperCase(), 60, 118); ctx.textAlign = 'right'; ctx.fillText(String(right).toUpperCase(), CW - 60, 118); ctx.letterSpacing = '0px'; ctx.globalAlpha = 1;
 }
+function plane(ctx, x, y, ang, sc, color) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(sc, sc); ctx.fillStyle = color; ctx.fill(PLANE); ctx.restore(); }
+const bez = (t, a, b, c, d) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
+function glow(ctx, x, y, r, rgb, a) { const g = ctx.createRadialGradient(x, y, r * 0.9, x, y, r * 1.35); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.beginPath(); ctx.arc(x, y, r * 1.35, 0, 7); ctx.fillStyle = g; ctx.fill(); }
+function shade(ctx, x, y, r) { const g = ctx.createRadialGradient(x - r * 0.45, y - r * 0.45, r * 0.1, x, y, r * 1.05); g.addColorStop(0, 'rgba(255,255,255,.18)'); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,10,.62)'); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = g; ctx.fill(); }
+function drawEarth(ctx, x, y, r, spinDeg) {
+  glow(ctx, x, y, r, '90,169,255', 0.45);
+  const pr = d3.geoOrthographic().scale(r).translate([x, y]).rotate([97 + spinDeg, -22]), pa = d3.geoPath(pr, ctx);
+  const og = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); og.addColorStop(0, '#3E8EF0'); og.addColorStop(1, '#123E9C');
+  ctx.beginPath(); pa({type: 'Sphere'}); ctx.fillStyle = og; ctx.fill();
+  ctx.beginPath(); pa(LANDFC); ctx.fillStyle = '#3DAA5C'; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
+  ctx.globalAlpha = 0.28; ctx.fillStyle = '#fff'; [[-0.45, -0.4, 0.3, 0.06, -0.35], [-0.2, -0.32, 0.18, 0.05, -0.2], [0.25, 0.35, 0.34, 0.06, 0.25], [0.45, -0.6, 0.22, 0.05, -0.5], [-0.55, 0.45, 0.2, 0.05, 0.3]].forEach(([dx, dy, w, h, a]) => { ctx.beginPath(); ctx.ellipse(x + dx * r, y + dy * r, w * r, h * r, a, 0, 7); ctx.fill(); });
+  ctx.restore(); ctx.globalAlpha = 1;
+  shade(ctx, x, y, r);
+}
+function drawMoon(ctx, x, y, r) {
+  glow(ctx, x, y, r, '240,240,225', 0.22);
+  const mg = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); mg.addColorStop(0, '#F1EFE7'); mg.addColorStop(1, '#B3B0A6');
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = mg; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
+  ctx.fillStyle = 'rgba(120,118,110,.45)'; [[-0.25, -0.2, 0.42, 0.3, 0.4], [0.3, 0.15, 0.3, 0.38, -0.3], [-0.1, 0.45, 0.25, 0.16, 0.1]].forEach(([dx, dy, w, h, a]) => { ctx.beginPath(); ctx.ellipse(x + dx * r, y + dy * r, w * r, h * r, a, 0, 7); ctx.fill(); });
+  [[0.45, -0.45, 0.12], [-0.55, 0.3, 0.1], [0.1, -0.6, 0.07], [0.55, 0.5, 0.09], [-0.35, -0.6, 0.06], [-0.05, 0.1, 0.06]].forEach(([dx, dy, cr]) => {
+    const cx = x + dx * r, cy = y + dy * r, rr2 = cr * r;
+    ctx.beginPath(); ctx.arc(cx, cy, rr2, 0, 7); ctx.fillStyle = 'rgba(100,98,92,.55)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, rr2, Math.PI * 0.15, Math.PI * 1.05); ctx.strokeStyle = 'rgba(255,255,250,.55)'; ctx.lineWidth = Math.max(1.5, rr2 * 0.25); ctx.stroke(); });
+  ctx.restore();
+  shade(ctx, x, y, r);
+}
 const plural = (n, a, b) => `${fmt(n)} ${n === 1 ? a : b}`;
+const CONT = {};
+'USA,Canada,Mexico,Bahamas,Jamaica,Dominican Republic,Cuba,Aruba,Curaçao,Cayman Islands,Sint Maarten,Antigua and Barbuda,Barbados,St. Lucia,Trinidad and Tobago,Turks and Caicos,Bermuda,Belize,Guatemala,El Salvador,Honduras,Nicaragua,Costa Rica,Panama,Puerto Rico,US Virgin Islands'.split(',').forEach((c) => (CONT[c] = 'North America'));
+'Colombia,Ecuador,Peru,Venezuela,Bolivia,Chile,Argentina,Uruguay,Paraguay,Brazil'.split(',').forEach((c) => (CONT[c] = 'South America'));
+'United Kingdom,Ireland,France,Netherlands,Belgium,Germany,Switzerland,Austria,Czechia,Hungary,Poland,Denmark,Sweden,Norway,Finland,Iceland,Spain,Portugal,Italy,Greece,Croatia,Turkey,Romania,Malta'.split(',').forEach((c) => (CONT[c] = 'Europe'));
+'UAE,Qatar,Israel,Jordan,Saudi Arabia,India,Maldives,Sri Lanka,Nepal,Thailand,Singapore,Malaysia,Indonesia,Philippines,Vietnam,Cambodia,Hong Kong,Macau,Taiwan,China,Japan,South Korea'.split(',').forEach((c) => (CONT[c] = 'Asia'));
+'Egypt,Morocco,South Africa,Kenya,Ethiopia,Nigeria,Ghana,Senegal,Tanzania,Rwanda,Seychelles,Mauritius'.split(',').forEach((c) => (CONT[c] = 'Africa'));
+'Australia,New Zealand,Fiji,French Polynesia,Cook Islands,Samoa,Guam'.split(',').forEach((c) => (CONT[c] = 'Oceania'));
+const HAWAII = new Set(['HNL', 'OGG', 'KOA', 'ITO', 'LIH']);
+const ISLANDS = new Set([...HAWAII, 'SJU', 'STT', 'STX', 'EYW', 'ACK', 'MVY', 'NAS', 'MBJ', 'KIN', 'PUJ', 'SDQ', 'HAV', 'AUA', 'CUR', 'GCM', 'SXM', 'ANU', 'BGI', 'UVF', 'POS', 'PLS', 'BDA', 'RTB', 'GPS', 'PMI', 'IBZ', 'JTR', 'JMK', 'HER', 'CTA', 'MLA', 'KEF', 'ZNZ', 'SEZ', 'MRU', 'MLE', 'HKT', 'USM', 'DPS', 'CEB', 'OKA', 'NAN', 'PPT', 'BOB', 'RAR', 'APW', 'GUM']);
+const contOf = (a) => CONT[a.country] || 'North America';
+const OCEAN_OK = new Set(['North America|South America', 'Europe|Asia', 'Europe|Africa', 'Asia|Africa', 'Africa|Asia', 'Africa|Europe', 'Asia|Europe', 'South America|North America']);
+const TERR = {'Puerto Rico': 'USA', 'US Virgin Islands': 'USA', 'Guam': 'USA'};
+const nation = (a) => TERR[a.country] || a.country;
+function extras(st) {
+  const home = st.home;
+  const conts = new Set([contOf(home)]); st.places.forEach((p) => conts.add(contOf(p)));
+  const intl = [...st.places.values()].some((p) => nation(p) !== nation(home));
+  const flownLegs = st.trips.filter((x) => x.fly).flatMap((x) => x.legs);
+  const ocean = st.trips.flatMap((x) => x.legs).some((l) => { const a = contOf(l.a), b = contOf(l.b); if (a !== b) return !OCEAN_OK.has(a + '|' + b); return HAWAII.has(l.a.code) !== HAWAII.has(l.b.code); });
+  const longest = d3.max(flownLegs, (l) => l.mi) || 0;
+  const multi = st.trips.some((x) => x.stops.length >= 2);
+  const visits = d3.rollup(st.trips.flatMap((x) => [...new Set(x.stops.map(short))]), (v) => v.length, (d) => d);
+  const repeat = [...visits].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0];
+  const states = new Set(st.states); if (home.country === 'USA') { const m = home.city.match(/, ([A-Z]{2})\b/); if (m) states.add(m[1]); }
+  const flyTrips = st.trips.filter((x) => x.fly).length;
+  const intlMiles = d3.sum(st.trips.filter((x) => x.stops.some((s) => nation(s) !== nation(home))), (x) => x.miles);
+  const islandTrips = st.trips.filter((x) => x.stops.some((s) => ISLANDS.has(s.code))).length;
+  const crossTrips = st.trips.filter((x) => home.country === 'USA' && x.stops.some((s) => s.country === 'USA' && Math.abs(s.lon - home.lon) > 33)).length;
+  return {conts, intl, ocean, longest, multi, repeat, states, flyTrips, intlMiles, islandTrips, crossTrips};
+}
+function personality(st, ex) {
+  const n = st.trips.length, P = [];
+  const rep = ex.repeat;
+  if (ex.intl && (ex.intlMiles >= st.total * 0.5 || ex.conts.size >= 3)) P.push({key: 'jet', title: 'The Jet Setter', bg: '#4B3CFF', fg: '#FFFFFF', acc: '#C9F31D', line: 'Your passport works harder than you do.', stats: [`${plural(ex.conts.size, 'continent', 'continents')}`, `${fmt(ex.intlMiles)} miles abroad`, `${plural(st.countries.size, 'country', 'countries')}`]});
+  if (st.work.n >= 3 && st.work.n >= n * 0.6) P.push({key: 'road', title: 'The Road Warrior', bg: '#FF7A1A', fg: '#1C0F45', acc: '#FFFFFF', line: 'The TSA agents know you by name.', stats: [`${plural(st.work.n, 'work trip', 'work trips')}`, `${fmt(st.work.miles)} miles on the clock`, `${plural(st.flights, 'flight', 'flights')}`]});
+  if (ex.islandTrips >= 2 || (ex.islandTrips >= 1 && n <= 3)) P.push({key: 'island', title: 'The Island Hopper', bg: '#00B3A6', fg: '#0B1638', acc: '#FFE14D', line: 'Sunscreen is basically a line item in your budget.', stats: [`${plural(ex.islandTrips, 'island trip', 'island trips')}`, `${fmt(st.total)} miles`, `${plural(st.places.size, 'place', 'places')}`]});
+  if (rep && (rep[1] >= 3 || rep[1] * 3 >= n)) P.push({key: 'boom', title: 'The Boomerang', bg: '#FF5FA2', fg: '#1C0F45', acc: '#C9F31D', line: `You’ve been to ${rep[0]} so often it should charge you rent.`, stats: [`${rep[0]} × ${rep[1]}`, `${plural(n, 'trip', 'trips')}`, `${fmt(st.total)} miles`]});
+  if (ex.crossTrips >= 2) P.push({key: 'coast', title: 'The Coast-to-Coaster', bg: '#C9F31D', fg: '#1C0F45', acc: '#4B3CFF', line: 'You’ve crossed the country more than some pioneers.', stats: [`${plural(ex.crossTrips, 'cross-country trip', 'cross-country trips')}`, `${plural(ex.states.size, 'state', 'states')}`, `${fmt(st.total)} miles`]});
+  if (st.personal.n >= 3 && st.personal.avg < 1500) P.push({key: 'weekend', title: 'The Weekend Warrior', bg: '#FFE14D', fg: '#1C0F45', acc: '#FF5FA2', line: 'Out Friday, back Sunday, tired Monday.', stats: [`${plural(st.personal.n, 'getaway', 'getaways')}`, `${fmt(st.personal.avg)} mi avg`, `${plural(st.places.size, 'place', 'places')}`]});
+  P.push({key: 'explorer', title: 'The Explorer', bg: '#0B1638', fg: '#FFFFFF', acc: '#C9F31D', line: 'A little bit of everywhere. Respect.', stats: [`${plural(n, 'trip', 'trips')}`, `${plural(st.places.size, 'place', 'places')}`, `${fmt(st.total)} miles`]});
+  return {...P[0], home: st.home.code};
+}
+function bingo(st, ex) {
+  const s = ex.states.size;
+  const tier = s >= 25 ? ['Halfway There', '25+ states · 50% of the US'] : s >= 10 ? ['State Collector', '10+ states · 20% of the US'] : s >= 5 ? ['Starter Pack', '5+ states · 10% of the US'] : null;
+  return [
+    {t: 'Went international', ok: ex.intl, sub: ex.intl ? `${plural(st.countries.size, 'country', 'countries')}` : 'Leave the country'},
+    {t: '3+ continents', ok: ex.conts.size >= 3, sub: `${ex.conts.size} of 3`},
+    {t: 'Crossed an ocean', ok: ex.ocean, sub: ex.ocean ? 'Wheels up over water' : 'Atlantic or Pacific'},
+    {t: 'Circled the globe', ok: st.total >= 24901, sub: st.total >= 24901 ? '24,901+ miles' : `${Math.round(st.total / 249.01)}% of the way`},
+    {t: 'Multi-city trip', ok: ex.multi, sub: ex.multi ? '2+ stops in one trip' : 'Add a stop'},
+    {t: 'Boomerang', ok: !!ex.repeat, sub: ex.repeat ? `${ex.repeat[0]} × ${ex.repeat[1]}` : 'Same place twice'},
+    {t: 'A-List Frequent Flyer', ok: ex.flyTrips >= 10, sub: `${ex.flyTrips} of 10 trips flown`},
+    {t: 'Numb Butt Club', ok: ex.longest >= 5000, sub: ex.longest >= 5000 ? `${fmt(ex.longest)} mi in one seat` : 'One 5,000-mile flight'},
+    {t: tier ? tier[0] : 'State Collector', ok: !!tier, sub: tier ? tier[1] : `${s} of 5 states`, max: s >= 25}
+  ];
+}
+function persArt(ctx, p, cx, cy) {
+  const k = p.key;
+  ctx.save();
+  if (k === 'jet' || k === 'explorer') {
+    if (k === 'jet') { drawEarth(ctx, cx, cy, 200, A >= 1 ? 0 : (1 - eo(A)) * 200); ctx.lineWidth = 6; ctx.strokeStyle = p.acc; ctx.beginPath(); ctx.ellipse(cx, cy, 300, 92, -0.35, 0, Math.PI * 2); ctx.stroke(); const a = A >= 1 ? -0.6 : -0.6 + (1 - A) * 4; const px = cx + Math.cos(a) * 300 * Math.cos(-0.35) - Math.sin(a) * 92 * Math.sin(-0.35), py = cy + Math.cos(a) * 300 * Math.sin(-0.35) + Math.sin(a) * 92 * Math.cos(-0.35); plane(ctx, px, py, a + Math.PI - 0.35, 1.6, '#FFFFFF'); }
+    else { ctx.beginPath(); ctx.arc(cx, cy, 220, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill(); ctx.lineWidth = 14; ctx.strokeStyle = p.acc; ctx.stroke();
+      for (let t = 0; t < 8; t++) { const a = t * Math.PI / 4; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 180, cy + Math.sin(a) * 180); ctx.lineTo(cx + Math.cos(a) * (t % 2 ? 200 : 160), cy + Math.sin(a) * (t % 2 ? 200 : 160)); ctx.lineWidth = 8; ctx.strokeStyle = '#FFFFFF'; ctx.stroke(); }
+      const r = A >= 1 ? 0.5 : 0.5 + (1 - eo(A)) * 6; ctx.translate(cx, cy); ctx.rotate(r); ctx.beginPath(); ctx.moveTo(0, -150); ctx.lineTo(34, 0); ctx.lineTo(0, 150); ctx.lineTo(-34, 0); ctx.closePath(); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.beginPath(); ctx.moveTo(0, -150); ctx.lineTo(34, 0); ctx.lineTo(-34, 0); ctx.closePath(); ctx.fillStyle = '#FF5FA2'; ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.fillStyle = p.bg; ctx.fill(); }
+  } else if (k === 'island') {
+    ctx.beginPath(); ctx.arc(cx + 120, cy - 120, 130, 0, 7); ctx.fillStyle = p.acc; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx - 20, cy + 190, 300, 90, 0, Math.PI, 0); ctx.fillStyle = '#F6D58E'; ctx.fill();
+    ctx.lineWidth = 34; ctx.lineCap = 'round'; ctx.strokeStyle = '#8A5A2B'; ctx.beginPath(); ctx.moveTo(cx - 60, cy + 150); ctx.quadraticCurveTo(cx - 90, cy - 30, cx - 10, cy - 170); ctx.stroke();
+    const sway = A >= 1 ? 0 : Math.sin(A * 12) * 0.12; ctx.translate(cx - 10, cy - 170); ctx.rotate(sway);
+    [-2.6, -1.9, -1.2, -0.5, 0.2].forEach((a) => { ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(110, 0, 120, 34, 0.25, 0, 7); ctx.fillStyle = '#1E8A4C'; ctx.fill(); ctx.restore(); });
+    ctx.setTransform(ctx.getTransform()); ctx.restore(); ctx.save();
+    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,255,255,.8)'; for (let w = 0; w < 3; w++) { ctx.beginPath(); for (let x = -330; x <= 330; x += 10) { const y = cy + 225 + w * 34 + Math.sin((x + w * 40 + A * 300) / 40) * 10; x === -330 ? ctx.moveTo(cx + x, y) : ctx.lineTo(cx + x, y); } ctx.stroke(); }
+  } else if (k === 'road') {
+    const b = A >= 1 ? 0 : Math.sin(A * 16) * 12 * (1 - A);
+    ctx.translate(0, b); ctx.lineWidth = 34; ctx.strokeStyle = '#1C0F45'; ctx.beginPath(); ctx.roundRect(cx - 110, cy - 210, 220, 120, 40); ctx.stroke();
+    rr(ctx, cx - 300, cy - 120, 600, 380, 50, '#1C0F45', true); rr(ctx, cx - 300, cy + 10, 600, 30, 0, '#FFFFFF', true); rr(ctx, cx - 50, cy - 10, 100, 70, 14, '#C9F31D', true);
+    rr(ctx, cx + 150, cy + 120, 130, 90, 14, '#FFFFFF', true); txt(ctx, p.home, cx + 215, cy + 180, 40, '#1C0F45', HD, 400, 'center');
+  } else if (k === 'boom') {
+    const r = A >= 1 ? -0.3 : -0.3 + (1 - eo(A)) * 9; ctx.translate(cx, cy); ctx.rotate(r);
+    ctx.beginPath(); ctx.moveTo(-260, -60); ctx.quadraticCurveTo(0, -260, 260, -60); ctx.lineTo(220, 10); ctx.quadraticCurveTo(0, -150, -220, 10); ctx.closePath(); ctx.fillStyle = '#1C0F45'; ctx.fill();
+    ctx.lineWidth = 10; ctx.strokeStyle = p.acc; ctx.beginPath(); ctx.moveTo(-200, -60); ctx.quadraticCurveTo(0, -200, 200, -60); ctx.stroke();
+    ctx.rotate(-r); ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(28,15,69,.4)'; ctx.setLineDash([4, 26]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, 330, 0.3, 2.6); ctx.stroke(); ctx.setLineDash([]);
+  } else if (k === 'coast') {
+    const f = A >= 1 ? 1 : eo((A - 0.2) / 0.6), L = cx - 300, R = cx + 300;
+    ctx.lineWidth = 28; ctx.lineCap = 'round'; ctx.strokeStyle = '#1C0F45'; ctx.beginPath(); ctx.moveTo(L + 40, cy); ctx.lineTo(L + 40 + (R - L - 80) * f, cy); ctx.stroke();
+    [[L, '#1C0F45', 'W'], [R, '#4B3CFF', 'E']].forEach(([x, c, t]) => { ctx.beginPath(); ctx.arc(x, cy, 90, 0, 7); ctx.fillStyle = c; ctx.fill(); txt(ctx, t, x, cy + 36, 100, '#FFFFFF', HD, 400, 'center'); });
+    plane(ctx, L + 40 + (R - L - 80) * f, cy - 90, Math.PI / 2, 2.2, '#FFFFFF');
+  } else if (k === 'weekend') {
+    rr(ctx, cx - 260, cy - 230, 520, 460, 50, '#FFFFFF', true); rr(ctx, cx - 260, cy - 230, 520, 120, 50, '#FF5FA2', true); rr(ctx, cx - 260, cy - 170, 520, 60, 0, '#FF5FA2', true);
+    txt(ctx, 'WEEKEND', cx, cy - 145, 52, '#FFFFFF', HD, 400, 'center');
+    ['FRI', 'SAT', 'SUN'].forEach((d, j) => { const x = cx - 170 + j * 170; txt(ctx, d, x, cy + 20, 44, '#1C0F45', HD, 400, 'center'); ctx.beginPath(); ctx.arc(x, cy + 110, 46, 0, 7); ctx.fillStyle = j === 1 ? '#C9F31D' : '#1C0F45'; ctx.fill(); });
+    plane(ctx, cx - 170, cy + 110, Math.PI / 2, 0.9, '#FFFFFF'); plane(ctx, cx + 170, cy + 110, -Math.PI / 2, 0.9, '#FFFFFF');
+  }
+  ctx.restore();
+}
+
 function cards(st) {
+  A = 1;
   const who = (S.name || '').trim(), yr = S.year || new Date().getFullYear();
   const owner = who ? who : 'My';
   const out = [];
-  const N = 9;
-  const mk = (fn) => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; const ctx = c.getContext('2d'); fn(ctx, out.length); out.push(c); };
+  const N = 11;
+  const mk = (fn) => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; const ctx = c.getContext('2d'); const k = out.length; fn(ctx, k); out.push(c); FNS.push((cx) => fn(cx, k)); };
+  FNS = [];
   const hasTags = st.work.n > 0 && st.personal.n > 0;
   const funMiles = st.personal.miles, workMiles = st.work.miles;
 
@@ -808,8 +985,12 @@ function cards(st) {
     ctx.lineWidth = 70; ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(1000, 1720, 480, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = C.lime; ctx.beginPath(); ctx.arc(1000, 1720, 290, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(1000, 1720, 150, 0, Math.PI * 2); ctx.fill();
-    ctx.setLineDash([4, 22]); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = C.white; ctx.beginPath(); ctx.moveTo(-40, 1520); ctx.bezierCurveTo(250, 1270, 480, 1700, 720, 1200); ctx.stroke(); ctx.setLineDash([]);
-    ctx.save(); ctx.translate(732, 1180); ctx.rotate(.55); ctx.fillStyle = C.white; ctx.fill(PLANE); ctx.restore();
+    { const bx = (t) => bez(t, -40, 250, 480, 720), by = (t) => bez(t, 1520, 1270, 1700, 1200);
+      const sEnd = A >= 1 ? 1 : eo((A - 0.05) / 0.85);
+      ctx.setLineDash([4, 22]); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = C.white; ctx.beginPath(); ctx.moveTo(bx(0), by(0));
+      for (let t = 0.01; t <= sEnd + 1e-6; t += 0.01) ctx.lineTo(bx(t), by(t)); ctx.stroke(); ctx.setLineDash([]);
+      const t = Math.max(0.02, sEnd), dx = bx(t) - bx(t - 0.02), dy = by(t) - by(t - 0.02);
+      plane(ctx, bx(t) + dx / Math.hypot(dx, dy) * 20, by(t) + dy / Math.hypot(dx, dy) * 20, Math.atan2(dy, dx) + Math.PI / 2, 1.15, C.white); }
     txt(ctx, who ? who + "'s" : 'Your', 96, 420, 150, C.white, HD, 400, 'left', 888);
     txt(ctx, String(yr), 96, 690, 300, C.lime, HD, 400, 'left', 888);
     txt(ctx, 'Travel', 96, 840, 150, C.pink);
@@ -820,7 +1001,7 @@ function cards(st) {
   mk((ctx, i) => {
     chrome(ctx, i, N, C.lime, C.ind, 'Total distance', yr);
     txt(ctx, 'This year you traveled', 96, 330, 54, C.ind, TX, 700);
-    txt(ctx, fmt(st.total), 96, 590, 260, C.ind, HD, 400, 'left', 888);
+    txt(ctx, cnt(st.total), 96, 590, 260, C.ind, HD, 400, 'left', 888);
     txt(ctx, 'miles', 96, 740, 150, C.blue);
     wrap(ctx, `across ${plural(st.trips.length, 'trip', 'trips')}, starting from ${st.home ? short(st.home) : 'home'}.`, 96, 860, 860, 46, 60, C.ind);
     if (funMiles || workMiles) {
@@ -841,34 +1022,58 @@ function cards(st) {
     const pts = [st.home, ...st.places.values()].filter(Boolean);
     if (!pts.length) return;
     const v = pts.reduce((s, p) => { const la = p.lat * Math.PI / 180, lo = p.lon * Math.PI / 180; return [s[0] + Math.cos(la) * Math.cos(lo), s[1] + Math.cos(la) * Math.sin(lo), s[2] + Math.sin(la)]; }, [0, 0, 0]);
-    const cl = [Math.atan2(v[1], v[0]) * 180 / Math.PI, Math.atan2(v[2], Math.hypot(v[0], v[1])) * 180 / Math.PI];
+    let cl = [Math.atan2(v[1], v[0]) * 180 / Math.PI, Math.atan2(v[2], Math.hypot(v[0], v[1])) * 180 / Math.PI];
+    if (!isFinite(cl[0]) || Math.hypot(...v) < 1e-6) cl = [st.home.lon, st.home.lat];
     const span = d3.max(pts, (p) => d3.geoDistance(cl, [p.lon, p.lat]));
-    const globe = span < 1.35;
-    const proj = globe ? d3.geoOrthographic().rotate([-cl[0], -Math.max(-40, Math.min(40, cl[1]))]).fitExtent([[80, 640], [1000, 1560]], {type: 'Sphere'})
-      : d3.geoNaturalEarth1().rotate([-cl[0], 0]).fitExtent([[40, 760], [1040, 1460]], {type: 'Sphere'});
+    const ortho = span < 1.3;
+    const clipDeg = ortho ? 90 : Math.min(179, span * 180 / Math.PI + 14);
+    const spin = A >= 1 ? 0 : (1 - eo(A / 0.85)) * 160;
+    const rot = [-cl[0] + spin, -Math.max(-50, Math.min(50, cl[1]))];
+    const proj = (ortho ? d3.geoOrthographic() : d3.geoAzimuthalEqualArea().clipAngle(clipDeg)).rotate(rot).fitExtent([[80, 640], [1000, 1560]], {type: 'Sphere'});
     const path = d3.geoPath(proj, ctx);
+    const center = [-rot[0], -rot[1]], lim = clipDeg * Math.PI / 180 - 0.02;
+    const vis = (c) => d3.geoDistance(c, center) < lim;
     const g = ctx.createRadialGradient(400, 900, 50, 540, 1100, 600); g.addColorStop(0, '#22408A'); g.addColorStop(1, '#0F2258');
     ctx.beginPath(); path({type: 'Sphere'}); ctx.fillStyle = g; ctx.fill();
     ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.beginPath(); path(LANDFC); ctx.fillStyle = 'rgba(201,243,29,.22)'; ctx.fill(); ctx.strokeStyle = 'rgba(201,243,29,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); path({type: 'Sphere'}); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.stroke();
     const col = (t) => (t === 'work' ? '#FF8A2A' : t === 'personal' ? C.pink : C.white);
-    const seen = new Map();
-    st.trips.forEach((tr) => tr.legs.forEach((l) => { const k = [l.a.code, l.b.code].sort().join(); seen.set(k, {l, tag: tr.tag, n: (seen.get(k)?.n || 0) + 1}); }));
-    ctx.lineCap = 'round';
-    seen.forEach(({l, tag, n}) => { ctx.beginPath(); path({type: 'LineString', coordinates: [[l.a.lon, l.a.lat], [l.b.lon, l.b.lat]]}); ctx.strokeStyle = col(tag); ctx.lineWidth = 4 + (n - 1) * 2.5; ctx.stroke(); });
-    const vis = (p) => !globe || d3.geoDistance([p.lon, p.lat], [-proj.rotate()[0], -proj.rotate()[1]]) < Math.PI / 2;
+    const seg = (l, fr) => { const ip = d3.geoInterpolate([l.a.lon, l.a.lat], [l.b.lon, l.b.lat]); const n = Math.max(8, Math.ceil(l.mi / 150)); return {type: 'LineString', coordinates: d3.range(0, n + 1).map((j) => ip(j / n * fr))}; };
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const nT = st.trips.length, planes = [];
+    st.trips.forEach((tr, j) => {
+      const out = tr.t.back !== false && tr.legs.length > 1 ? tr.legs.slice(0, -1) : tr.legs, ret = out.length < tr.legs.length ? tr.legs[tr.legs.length - 1] : null;
+      const start = 0.22 + (nT > 1 ? j * 0.3 / (nT - 1) : 0), dur = 0.46;
+      const prog = A >= 1 ? 1 : eo((A - start) / dur);
+      const total = d3.sum(out, (l) => l.mi) || 1; let d = prog * total, cum = 0;
+      ctx.strokeStyle = col(tr.tag); ctx.lineWidth = 5;
+      out.forEach((l) => {
+        const fr = clamp01((d - cum) / (l.mi || 1)); cum += l.mi;
+        if (fr <= 0) return;
+        ctx.beginPath(); path(seg(l, fr)); ctx.stroke();
+        if (A < 1 && fr > 0 && fr < 1) { const ip = d3.geoInterpolate([l.a.lon, l.a.lat], [l.b.lon, l.b.lat]); const c = ip(fr), c0 = ip(Math.max(0, fr - 0.01)); if (vis(c)) planes.push([proj(c), proj(c0), col(tr.tag)]); }
+      });
+      if (ret) { const ra = A >= 1 ? 1 : eo((A - start - dur) / 0.08); if (ra > 0) { ctx.save(); ctx.globalAlpha = ra * 0.55; ctx.setLineDash([2, 14]); ctx.lineWidth = 4; ctx.beginPath(); path(seg(ret, 1)); ctx.stroke(); ctx.restore(); } }
+    });
     const tagOf = new Map(); st.trips.forEach((tr) => tr.stops.forEach((s) => tagOf.set(s.code, tr.tag)));
-    [...st.places.values()].filter(vis).forEach((p) => { const q = proj([p.lon, p.lat]); ctx.beginPath(); ctx.arc(q[0], q[1], 10, 0, 7); ctx.fillStyle = col(tagOf.get(p.code)); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.navy; ctx.stroke(); });
+    const shownP = [...st.places.values()].filter((p) => vis([p.lon, p.lat]));
+    ctx.globalAlpha = A >= 1 ? 1 : eo((A - 0.55) / 0.3);
+    shownP.forEach((p) => { const q = proj([p.lon, p.lat]); ctx.beginPath(); ctx.arc(q[0], q[1], 10, 0, 7); ctx.fillStyle = col(tagOf.get(p.code)); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.navy; ctx.stroke(); });
+    ctx.globalAlpha = 1;
     const hq = proj([st.home.lon, st.home.lat]); ctx.beginPath(); ctx.arc(hq[0], hq[1], 16, 0, 7); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = C.navy; ctx.stroke();
+    planes.forEach(([q, q0, c]) => { const ang = Math.atan2(q[1] - q0[1], q[0] - q0[0]) + Math.PI / 2; plane(ctx, q[0], q[1], ang, 1.0, C.navy); plane(ctx, q[0], q[1], ang, 0.8, C.white); });
     const boxes = []; font(ctx, 28, TX, 700);
-    const label = (p, bold) => { const q = proj([p.lon, p.lat]); const s = short(p); const w = ctx.measureText(s).width;
+    const label = (p) => { const q = proj([p.lon, p.lat]); const s = short(p); const w = ctx.measureText(s).width;
       for (const [dx, dy, al] of [[18, 10, 'left'], [-18, 10, 'right'], [0, -22, 'center'], [0, 44, 'center']]) {
         const x0 = al === 'left' ? q[0] + dx : al === 'right' ? q[0] + dx - w : q[0] - w / 2; const b = [x0 - 4, q[1] + dy - 26, x0 + w + 4, q[1] + dy + 6];
         if (b[0] < 30 || b[2] > CW - 30) continue; if (boxes.some((o) => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) continue;
         boxes.push(b); ctx.textAlign = al; ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.lineJoin = 'round'; ctx.strokeText(s, q[0] + dx, q[1] + dy); ctx.fillStyle = C.white; ctx.fillText(s, q[0] + dx, q[1] + dy); return; } };
-    [st.home, ...st.places.values()].forEach((p) => { const q = proj([p.lon, p.lat]); boxes.push([q[0] - 10, q[1] - 10, q[0] + 10, q[1] + 10]); });
+    [st.home, ...shownP].forEach((p) => { const q = proj([p.lon, p.lat]); boxes.push([q[0] - 10, q[1] - 10, q[0] + 10, q[1] + 10]); });
+    ctx.globalAlpha = A >= 1 ? 1 : eo((A - 0.7) / 0.3);
     label(st.home);
-    [...st.places.values()].filter(vis).sort((a, b) => dist(st.home, b) - dist(st.home, a)).slice(0, 9).forEach((p) => label(p));
+    shownP.sort((a, b) => dist(st.home, b) - dist(st.home, a)).slice(0, 9).forEach((p) => label(p));
+    ctx.globalAlpha = 1;
     let x = 96; [['Work', '#FF8A2A'], ['Fun', C.pink], ['Home', C.white]].forEach(([l, c]) => { ctx.beginPath(); ctx.arc(x + 17, 1712, 17, 0, 7); ctx.fillStyle = c; ctx.fill(); txt(ctx, l, x + 48, 1726, 38, C.white, TX, 700); x += 260; });
   });
   // 4 average
@@ -876,15 +1081,15 @@ function cards(st) {
     chrome(ctx, i, N, C.pink, C.ind, 'Average trip', yr);
     ctx.fillStyle = '#FF8AC0'; ctx.beginPath(); ctx.arc(1020, 440, 260, 0, 7); ctx.fill();
     txt(ctx, 'Your average trip was', 96, 330, 54, C.ind, TX, 700);
-    txt(ctx, fmt(st.avg), 96, 600, 290, C.ind, HD, 400, 'left', 888);
+    txt(ctx, cnt(st.avg), 96, 600, 290, C.ind, HD, 400, 'left', 888);
     txt(ctx, 'miles round trip', 96, 720, 96, C.ind, HD, 400, 'left', 888);
     rr(ctx, 96, 1180, 888, 460, 44, C.ind);
     if (hasTags) {
       const mx = Math.max(st.work.avg, st.personal.avg);
       txt(ctx, 'Average work trip', 140, 1260, 32, '#D9D2F5', TX, 500);
-      rr(ctx, 140, 1290, 500 * st.work.avg / mx, 56, 28, C.orange); txt(ctx, fmt(st.work.avg) + ' mi', 140 + 500 * st.work.avg / mx + 24, 1336, 56, C.white);
+      rr(ctx, 140, 1290, 500 * st.work.avg / mx * eo((A - 0.45) / 0.45), 56, 28, C.orange); txt(ctx, fmt(st.work.avg) + ' mi', 140 + 500 * st.work.avg / mx + 24, 1336, 56, C.white);
       txt(ctx, 'Average fun trip', 140, 1430, 32, '#D9D2F5', TX, 500);
-      rr(ctx, 140, 1460, 500 * st.personal.avg / mx, 56, 28, C.lime); txt(ctx, fmt(st.personal.avg) + ' mi', 140 + 500 * st.personal.avg / mx + 24, 1506, 56, C.white);
+      rr(ctx, 140, 1460, 500 * st.personal.avg / mx * eo((A - 0.5) / 0.45), 56, 28, C.lime); txt(ctx, fmt(st.personal.avg) + ' mi', 140 + 500 * st.personal.avg / mx + 24, 1506, 56, C.white);
       const r = st.personal.avg / st.work.avg;
       const line = r > 1.1 ? `Your getaways went ${r.toFixed(1)}× farther than your work trips.` : r < 0.9 ? `Work took you ${(1 / r).toFixed(1)}× farther than your getaways.` : 'Work and fun trips went about the same distance.';
       wrap(ctx, line, 96, 1730, 888, 48, 62, C.ind, TX, 700);
@@ -897,12 +1102,12 @@ function cards(st) {
   // 5 flights
   mk((ctx, i) => {
     chrome(ctx, i, N, C.orange, C.ind, 'Time in the air', yr);
-    ctx.save(); ctx.translate(880, 560); ctx.rotate(.6); ctx.scale(4.6, 4.6); ctx.fillStyle = C.ind; ctx.fill(PLANE); ctx.restore();
+    { const f = A >= 1 ? 1 : eo(A / 0.75), bob = A >= 1 ? 0 : Math.sin(A * 14) * 8 * (1 - f); plane(ctx, -260 + (880 + 260) * f, 1180 - (1180 - 560) * f + bob, 0.6 + (1 - f) * 0.35, 4.6 * (0.55 + 0.45 * f), C.ind); }
     txt(ctx, 'You boarded about', 96, 330, 54, C.ind, TX, 700);
-    txt(ctx, fmt(st.flights), 96, 690, 400, C.ind, HD, 400, 'left', 720);
+    txt(ctx, cnt(st.flights), 96, 690, 400, C.ind, HD, 400, 'left', 720);
     txt(ctx, st.flights === 1 ? 'flight' : 'flights', 96, 850, 150, C.ind);
     rr(ctx, 96, 1260, 888, 400, 44, C.ind);
-    txt(ctx, `~${fmt(st.hours)} hrs`, 140, 1420, 150, C.orange, HD, 400, 'left', 800);
+    txt(ctx, `~${cnt(st.hours)} hrs`, 140, 1420, 150, C.orange, HD, 400, 'left', 800);
     wrap(ctx, `in the air. That's ${(st.hours / 24).toFixed(1)} days above the clouds, or ${fmt(st.hours / 2)} movies back to back.`, 140, 1500, 800, 44, 58, C.white);
     wrap(ctx, 'Counts each leg you flew as one nonstop flight at about 500 mph.', 96, 1740, 888, 30, 40, C.ind, TX, 500);
   });
@@ -928,14 +1133,15 @@ function cards(st) {
     ctx.globalAlpha = 1;
     const pct = st.total / 238855 * 100;
     txt(ctx, "If you'd flown straight up, you'd be", 96, 330, 46, C.white, TX, 700, 'left', 888);
-    txt(ctx, (pct < 10 ? pct.toFixed(2) : pct.toFixed(1)) + '%', 96, 590, 250, C.lime, HD, 400, 'left', 888);
+    txt(ctx, cnt(pct, pct < 10 ? 2 : 1) + '%', 96, 590, 250, C.lime, HD, 400, 'left', 888);
     txt(ctx, 'of the way', 96, 700, 96, C.white); txt(ctx, 'to the Moon', 96, 800, 96, C.white);
     const P = (t) => { const x0 = 206, y0 = 1330, cx = 540, cy = 860, x1 = 886, y1 = 1100; const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
     ctx.setLineDash([3, 16]); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); for (let t = 0; t <= 1.001; t += .02) { const p = P(t); t ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.stroke(); ctx.setLineDash([]);
-    ctx.lineWidth = 10; ctx.strokeStyle = C.pink; ctx.beginPath(); const end = Math.min(1, Math.max(.01, pct / 100)); for (let t = 0; t <= end; t += .005) { const p = P(t); t ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.stroke();
-    const eg = ctx.createRadialGradient(180, 1300, 10, 206, 1330, 100); eg.addColorStop(0, '#5AA9FF'); eg.addColorStop(1, '#1D4FC4'); ctx.beginPath(); ctx.arc(206, 1330, 96, 0, 7); ctx.fillStyle = eg; ctx.fill();
-    const mg = ctx.createRadialGradient(866, 1080, 5, 886, 1100, 64); mg.addColorStop(0, '#F2F2EA'); mg.addColorStop(1, '#A9A9A0'); ctx.beginPath(); ctx.arc(886, 1100, 62, 0, 7); ctx.fillStyle = mg; ctx.fill();
+    ctx.lineWidth = 10; ctx.strokeStyle = C.pink; ctx.beginPath(); const end = Math.min(1, Math.max(.01, pct / 100)) * eo((A - 0.35) / 0.55); if (end > 0.001) for (let t = 0; t <= end; t += .005) { const p = P(t); t ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.stroke();
+    drawEarth(ctx, 206, 1330, 96, A >= 1 ? 0 : (1 - eo(A)) * 140);
+    drawMoon(ctx, 886, 1100, 64);
     txt(ctx, 'Earth', 206, 1470, 34, 'rgba(255,255,255,.75)', TX, 700, 'center'); txt(ctx, 'Moon', 886, 1210, 34, 'rgba(255,255,255,.75)', TX, 700, 'center');
+    if (end > 0.01) { const p1 = P(Math.max(end, 0.16)), p0 = P(Math.max(0.15, end) - 0.01); plane(ctx, p1[0], p1[1], Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) + Math.PI / 2, 1.1, C.white); }
     rr(ctx, 96, 1560, 888, 200, 44, '#1A1A3A');
     wrap(ctx, `Or stay on the ground: that's ${(st.total / 24901).toFixed(2)} laps around the entire Earth.`, 140, 1645, 800, 44, 58, C.white);
   });
@@ -943,19 +1149,53 @@ function cards(st) {
   mk((ctx, i) => {
     chrome(ctx, i, N, C.blue, C.white, 'Fun facts', yr);
     txt(ctx, 'With those', 96, 320, 112, C.white); txt(ctx, 'miles you', 96, 430, 112, C.white); txt(ctx, 'could have…', 96, 540, 112, C.lime, HD, 400, 'left', 888);
-    const tiles = [[fmt(st.total / 72), 'days of walking, nonstop, no sleep', C.lime, C.ind], [fmt(st.total / 250) + '×', 'trips up to the Space Station', C.pink, C.ind],
-      [fmt(st.total / 2800) + '×', 'road trips coast to coast', C.ind, C.orange], [fmt(st.total * 5280 / 29032), 'Mount Everests stacked up', C.white, C.blue]];
+    const tiles = [[cnt(st.total / 72), 'days of walking, nonstop, no sleep', C.lime, C.ind], [cnt(st.total / 250) + '×', 'trips up to the Space Station', C.pink, C.ind],
+      [cnt(st.total / 2800) + '×', 'road trips coast to coast', C.ind, C.orange], [cnt(st.total * 5280 / 29032), 'Mount Everests stacked up', C.white, C.blue]];
     tiles.forEach(([big, lab, bg, fg], k) => { const x = 96 + (k % 2) * 457, y = 650 + Math.floor(k / 2) * 457; rr(ctx, x, y, 431, 431, 44, bg);
       txt(ctx, big, x + 40, y + 150, 110, fg, HD, 400, 'left', 351); wrap(ctx, lab, x + 40, y + 230, 351, 40, 50, bg === C.ind ? C.white : C.ind, TX, 700); });
     rr(ctx, 96, 1600, 888, 190, 44, 'rgba(255,255,255,.14)');
     const n = st.places.size, c = st.countries.size;
     wrap(ctx, `You visited ${plural(n, 'place', 'places')}${c > 1 ? ' in ' + plural(c, 'country', 'countries') : ''}${st.farthest ? ', the farthest being ' + short(st.farthest) + ', ' + fmt(dist(st.home, st.farthest)) + ' miles from home' : ''}.`, 140, 1680, 800, 40, 52, C.white);
   });
-  // 9 summary
+  // 9 personality
+  mk((ctx, i) => {
+    const ex = extras(st), p = personality(st, ex);
+    chrome(ctx, i, N, p.bg, p.fg, 'Travel personality', yr);
+    txt(ctx, 'Your travel personality is', 96, 330, 50, p.fg, TX, 700);
+    txt(ctx, p.title, 96, 450, 120, p.fg, HD, 400, 'left', 888);
+    const cx = 540, cy = 930, s = A >= 1 ? 1 : eo((A - 0.25) / 0.45);
+    if (s > 0) { ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-cx, -cy); persArt(ctx, p, cx, cy); ctx.restore(); }
+    rr(ctx, 96, 1260, 888, 190, 44, 'rgba(0,0,0,.14)');
+    wrap(ctx, '“' + p.line + '”', 140, 1340, 800, 50, 62, p.fg, TX, 700);
+    p.stats.forEach((t, k) => { font(ctx, 40, TX, 800); const w = ctx.measureText(t).width + 64, y = 1510 + k * 110; rr(ctx, 96, y, Math.min(888, w), 84, 42, p.acc); txt(ctx, t, 128, y + 56, 40, p.acc === '#4B3CFF' ? '#FFFFFF' : '#1C0F45', TX, 800, 'left', 830); });
+  });
+  // 10 bingo
+  mk((ctx, i) => {
+    const ex = extras(st), B = bingo(st, ex), got = B.filter((b) => b.ok).length;
+    chrome(ctx, i, N, C.cream, C.ind, 'Travel bingo', yr);
+    txt(ctx, `Your ${yr}`, 96, 320, 110, C.ind); txt(ctx, 'travel bingo', 96, 430, 110, C.pink, HD, 400, 'left', 888);
+    rr(ctx, 96, 470, 300, 84, 42, C.ind); txt(ctx, `${cnt(got)} of 9`, 132, 528, 46, C.lime, HD);
+    const cols = [C.lime, C.pink, C.orange, '#8FD3FF'], W0 = 288, G = 18, X0 = (CW - (W0 * 3 + G * 2)) / 2, Y0 = 600, H0 = 330;
+    B.forEach((b, k) => {
+      const x = X0 + (k % 3) * (W0 + G), y = Y0 + Math.floor(k / 3) * (H0 + G);
+      shown(ctx, y + H0 * 0.6, () => {
+        ctx.beginPath(); ctx.roundRect(x, y, W0, H0, 32);
+        if (b.ok) { ctx.fillStyle = b.max ? C.ind : cols[k % 4]; ctx.fill(); } else { ctx.fillStyle = 'rgba(28,15,69,.06)'; ctx.fill(); ctx.setLineDash([10, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(28,15,69,.3)'; ctx.stroke(); ctx.setLineDash([]); }
+        const fg = b.ok ? (b.max ? C.lime : C.ind) : 'rgba(28,15,69,.5)';
+        let fs = 38; font(ctx, fs, HD); const lw = d3.max(b.t.split(' '), (w) => ctx.measureText(w).width); if (lw > W0 - 48) fs = Math.floor(fs * (W0 - 48) / lw); const ty = wrap(ctx, b.t, x + 24, y + 64, W0 - 48, fs, fs + 6, fg, HD, 400);
+        wrap(ctx, b.sub, x + 24, ty + 6, W0 - 52, 26, 32, b.ok ? (b.max ? '#FFFFFF' : C.ind) : 'rgba(28,15,69,.55)', TX, 600);
+      });
+      if (b.ok) { const sp = A >= 1 ? 1 : eo((A - 0.45 - k * 0.04) / 0.18); if (sp > 0) { const sx = x + W0 - 64, sy = y + H0 - 64, sc = 1 + (1 - sp) * 1.4; ctx.save(); ctx.globalAlpha = Math.min(1, sp * 1.4); ctx.translate(sx, sy); ctx.rotate(-0.25); ctx.scale(sc, sc);
+        ctx.beginPath(); ctx.arc(0, 0, 40, 0, 7); ctx.fillStyle = b.max ? C.lime : C.ind; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-5, 14); ctx.lineTo(20, -14); ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = b.max ? C.ind : C.lime; ctx.stroke(); ctx.restore(); } }
+    });
+    wrap(ctx, got === 9 ? 'Blackout! You filled the whole card.' : got >= 6 ? 'So close to a blackout. Next year.' : got >= 3 ? 'Solid card. Room to grow in ' + (Number(yr) + 1) + '.' : 'Plenty of squares left to stamp.', 96, 1700, 888, 42, 54, C.ind, TX, 700);
+  });
+  // 11 summary
   mk((ctx, i) => {
     chrome(ctx, i, N, C.cream, C.ind, who || 'Travel', `${yr} Travel Wrapped`);
     txt(ctx, `${who ? who + "'s" : 'My'} ${yr}`, 96, 320, 120, C.ind, HD, 400, 'left', 888); txt(ctx, 'in travel', 96, 440, 120, C.pink);
-    rr(ctx, 96, 520, 888, 330, 44, C.ind); txt(ctx, 'Total miles', 148, 600, 32, '#D9D2F5', TX, 500); txt(ctx, fmt(st.total), 148, 790, 200, C.lime, HD, 400, 'left', 790);
+    rr(ctx, 96, 520, 888, 330, 44, C.ind); txt(ctx, 'Total miles', 148, 600, 32, '#D9D2F5', TX, 500); txt(ctx, cnt(st.total), 148, 790, 200, C.lime, HD, 400, 'left', 790);
     const cells = [['Trips', fmt(st.trips.length), C.pink, C.ind], ['Flights', '~' + fmt(st.flights), C.orange, C.ind], ['Avg trip (mi)', fmt(st.avg), C.lime, C.ind], ['To the Moon', (st.total / 2388.55).toFixed(1) + '%', C.blue, C.white]];
     cells.forEach(([l, v, bg, fg], k) => { const x = 96 + (k % 2) * 456, y = 876 + Math.floor(k / 2) * 236; rr(ctx, x, y, 432, 212, 40, bg); txt(ctx, l, x + 40, y + 62, 32, fg, TX, 500); txt(ctx, v, x + 40, y + 170, 96, fg, HD, 400, 'left', 352); });
     ctx.fillStyle = C.ind; ctx.fillRect(96, 1420, 888, 4);
@@ -976,17 +1216,18 @@ function emptyCard() {
 
 /* ---------- deck ---------- */
 const deck = document.getElementById('deck');
-let blobs = [], urls = [], bgs = [], idx = 0;
+let blobs = [], urls = [], bgs = [], idx = 0, FNS = [];
 function setIdx(k) { idx = Math.max(0, Math.min(blobs.length - 1, k)); document.getElementById('deckCount').textContent = `Card ${idx + 1} of ${blobs.length}`; }
 function go(k) { setIdx(k); const f = deck.children[idx]; if (f) deck.scrollTo({left: f.offsetLeft - deck.offsetLeft - (deck.clientWidth - f.clientWidth) / 2}); }
 deck.addEventListener('scroll', () => { const mid = deck.scrollLeft + deck.clientWidth / 2; let best = 0, bd = 1e9; [...deck.children].forEach((f, k) => { const d = Math.abs(f.offsetLeft - deck.offsetLeft + f.clientWidth / 2 - mid); if (d < bd) { bd = d; best = k; } }); setIdx(best); }, {passive: true});
 deck.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { go(idx + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(idx - 1); e.preventDefault(); } });
 document.getElementById('prev').onclick = () => go(idx - 1);
 document.getElementById('next').onclick = () => go(idx + 1);
-const CAPS = ['Cover', 'Total miles', 'Your map', 'Average trip', 'Flights', 'Top trips', 'To the Moon', 'Fun facts', 'Summary'];
+const CAPS = ['Cover', 'Total miles', 'Your map', 'Average trip', 'Flights', 'Top trips', 'To the Moon', 'Fun facts', 'Personality', 'Travel bingo', 'Summary'];
 let gen = 0;
 async function renderDeck(st) {
   const my = ++gen;
+  if (!(st.trips.length && st.home)) FNS = [];
   const canv = st.trips.length && st.home ? cards(st) : emptyCard();
   const bs = await Promise.all(canv.map((c) => new Promise((r) => c.toBlob(r, 'image/png'))));
   if (my !== gen) return;
@@ -1001,10 +1242,20 @@ async function renderDeck(st) {
 /* ---------- full-screen viewer ---------- */
 const vw = document.getElementById('viewer'), vimg = document.getElementById('vimg');
 let vk = 0, tx0 = null;
-function showV(k) { vk = Math.max(0, Math.min(urls.length - 1, k)); vimg.src = urls[vk]; vimg.alt = `Story card ${vk + 1}: ${CAPS[vk]}`; vw.style.background = bgs[vk] || '#000'; document.getElementById('vcount').textContent = `${vk + 1} / ${urls.length}`; }
+let raf = 0;
+function play(k) {
+  cancelAnimationFrame(raf); const ctx = vimg.getContext('2d');
+  const finish = () => { A = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; FNS[k] && FNS[k](ctx); };
+  if (!FNS[k] || !(window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches)) { finish(); return; }
+  const t0 = performance.now(), D = 1700;
+  const step = (now) => { let p = Math.min(1, (now - t0) / D); A = p; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; try { FNS[k](ctx); } catch (e) { p = 1; } if (p < 1) raf = requestAnimationFrame(step); else finish(); };
+  raf = requestAnimationFrame(step);
+}
+function showV(k) { vk = Math.max(0, Math.min(urls.length - 1, k)); play(vk); vimg.setAttribute('aria-label', `Story card ${vk + 1}: ${CAPS[vk]}`); vw.style.background = bgs[vk] || '#000'; document.getElementById('vcount').textContent = `${vk + 1} / ${urls.length}`; }
 function openViewer(k) { if (urls.length < 2) return; vw.classList.remove('clean'); showV(k); vw.hidden = false; document.body.style.overflow = 'hidden'; document.getElementById('vclose').focus(); }
-function closeViewer() { vw.hidden = true; document.body.style.overflow = ''; go(vk); }
+function closeViewer() { cancelAnimationFrame(raf); A = 1; vw.hidden = true; document.body.style.overflow = ''; go(vk); }
 document.getElementById('viewBtn').onclick = () => openViewer(idx);
+document.getElementById('vreplay').onclick = (e) => { e.stopPropagation(); play(vk); };
 document.getElementById('vclose').onclick = (e) => { e.stopPropagation(); closeViewer(); };
 document.getElementById('vprev').onclick = (e) => { e.stopPropagation(); showV(vk - 1); };
 document.getElementById('vnext').onclick = (e) => { e.stopPropagation(); showV(vk + 1); };
@@ -1013,11 +1264,152 @@ vw.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeViewer(); i
 vw.addEventListener('touchstart', (e) => { tx0 = e.touches[0].clientX; }, {passive: true});
 vw.addEventListener('touchend', (e) => { if (tx0 == null) return; const dx = e.changedTouches[0].clientX - tx0; tx0 = null; if (Math.abs(dx) > 50) showV(vk + (dx < 0 ? 1 : -1)); }, {passive: true});
 
+/* ---------- import ---------- */
+const imp = {text: document.getElementById('impText'), prev: document.getElementById('impPrev'), go: document.getElementById('impGo'), parsed: null};
+const promptText = () => `Search my email for flight confirmations, itineraries and boarding passes for trips I took in ${S.year || new Date().getFullYear()}. List every flight leg I actually flew, in date order, as CSV with exactly these columns:
+Date,From,To,Type,Mode
+- Date: YYYY-MM-DD
+- From and To: 3-letter airport codes
+- Type: Work or Personal if you can tell from the email, otherwise leave blank
+- Mode: Flew
+Count each flight only once (skip cancelled flights and duplicate or changed confirmations). Include connecting flights as separate rows. Reply with only the CSV in a code block.`;
+document.getElementById('impPrompt').textContent = promptText();
+function resolvePlace(tok) {
+  const t = String(tok || '').trim().replace(/^["']|["']$/g, '');
+  if (!t) return null;
+  const up = t.toUpperCase();
+  if (/^[A-Z]{3}$/.test(up) && AP[up]) return up;
+  const m = t.match(/\(([A-Za-z]{3})\)\s*$/); if (m && AP[m[1].toUpperCase()]) return m[1].toUpperCase();
+  const al = ALIAS[t.toLowerCase().replace(/,\s*[a-z]{2}$/i, '').trim()]; if (al && AP[al]) return al;
+  const hits = search(t.replace(/\s+/g, ' '));
+  if (!hits.length) return null;
+  const q = t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const h = hits[0];
+  return (h.city.toLowerCase().startsWith(q.split(',')[0]) || h.key.includes(' ' + q.split(',')[0])) ? h.code : null;
+}
+function splitRows(txt) {
+  txt = txt.replace(/^﻿/, '').replace(/```[a-z]*\n?/gi, '');
+  const delim = /\t/.test(txt) ? '\t' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (q) { if (c === '"') { if (txt[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"' && cell === '') q = true;
+    else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  row.push(cell); rows.push(row);
+  return rows.map((r) => r.map((x) => x.trim())).filter((r) => r.some((x) => x));
+}
+const tagOfCell = (v) => (/work|business|biz|client|conference/i.test(v) ? 'work' : /personal|fun|vacation|leisure|family|holiday|wedding|trip/i.test(v) ? 'personal' : '');
+const modeOfCell = (v) => (/drive|drove|car|road/i.test(v) ? 'drive' : 'fly');
+const backOfCell = (v) => !/^(n|no|false|0|one[- ]?way)\b/i.test(String(v || '').trim());
+function parseImport(txt) {
+  const rows = splitRows(txt);
+  if (!rows.length) return null;
+  const H = rows[0].map((h) => h.toLowerCase());
+  const col = (re) => H.findIndex((h) => re.test(h));
+  const hasHeader = H.some((h) => /stop|destination|route|from|^to$|type|mode|home|date/.test(h));
+  const body = hasHeader ? rows.slice(1) : rows;
+  const cHome = H.findIndex((h) => /home/.test(h) && !/back|return/.test(h)), cFrom = col(/^from|origin|depart/), cTo = col(/^to$|^to |dest|arriv/), cStops = col(/stop|route|destination|place|where/), cType = col(/type|tag|purpose|category/), cMode = col(/mode|how|travel/), cBack = col(/back|return|round/), cDate = col(/date|day/);
+  const bad = new Set();
+  const get = (r, c) => (c >= 0 ? r[c] || '' : '');
+  let home = '', homeExplicit = false;
+  for (const r of body) { const h = get(r, cHome); if (h) { home = resolvePlace(h) || ''; homeExplicit = !!home; if (!home) bad.add(h); break; } }
+  const trips = [];
+  if (cFrom >= 0 && cTo >= 0 && cStops < 0) {
+    let legs = body.map((r) => ({from: get(r, cFrom), to: get(r, cTo), fc: resolvePlace(get(r, cFrom)), tc: resolvePlace(get(r, cTo)), type: get(r, cType), mode: get(r, cMode), date: get(r, cDate)})).filter((l) => l.from || l.to);
+    if (cDate >= 0 && legs.every((l) => !isNaN(Date.parse(l.date)))) legs = legs.map((l, i) => ({...l, i})).sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || a.i - b.i);
+    legs.forEach((l) => { if (!l.fc && l.from) bad.add(l.from); if (!l.tc && l.to) bad.add(l.to); });
+    if (!home) { const counts = d3.rollup(legs.filter((l) => l.fc), (v) => v.length, (l) => l.fc); home = S.home && counts.has(S.home) ? S.home : (legs[0] && legs[0].fc) || S.home || ''; }
+    let cur = null;
+    for (const l of legs) {
+      const fc = l.fc || '', tc = l.tc || '';
+      if (!cur || cur.done) { cur = {tag: tagOfCell(l.type), mode: modeOfCell(l.mode), stops: [], back: false, done: false}; trips.push(cur); if (fc && fc !== home) cur.stops.push(fc); }
+      else if (fc && fc !== home && cur.stops[cur.stops.length - 1] !== fc) cur.stops.push(fc);
+      if (tc && tc === home) { cur.back = true; cur.done = true; } else cur.stops.push(tc);
+    }
+  } else {
+    const ci = cStops >= 0 ? cStops : hasHeader ? -1 : 0;
+    const ti = cType >= 0 ? cType : hasHeader ? -1 : 1, mi = cMode >= 0 ? cMode : hasHeader ? -1 : 2;
+    if (ci < 0) return {error: 'Couldn’t find a Stops column. Use the template, or paste rows with From and To columns.'};
+    for (const r of body) {
+      const raw = get(r, ci); if (!raw) continue;
+      const toks = raw.split(/\s*(?:>|→|->|;|\||\bto\b)\s*/i).filter(Boolean);
+      const stops = toks.map((t) => { const c = resolvePlace(t); if (!c) bad.add(t); return c || ''; }).filter((c) => c !== (home || S.home));
+      trips.push({tag: tagOfCell(get(r, ti)), mode: modeOfCell(get(r, mi)), stops: stops.length ? stops : [''], back: backOfCell(get(r, cBack))});
+    }
+  }
+  trips.forEach((t) => { delete t.done; if (!t.stops.length) t.stops = ['']; });
+  return {home, homeExplicit, trips: trips.filter((t) => t.stops.some((s) => s !== undefined)), bad: [...bad]};
+}
+function showPreview() {
+  const txt = imp.text.value.trim();
+  imp.prev.replaceChildren(); imp.parsed = null; imp.go.disabled = true;
+  if (!txt) return;
+  const p = parseImport(txt);
+  if (!p || p.error || !p.trips.length) { const d = document.createElement('p'); d.className = 'bad'; d.textContent = (p && p.error) || 'No trips found yet. Check that each row has a stop, or From and To.'; imp.prev.append(d); return; }
+  imp.parsed = p; imp.go.disabled = false; if (S.example) imp.wasExample = true;
+  const h = p.home || S.home;
+  const sum = document.createElement('div'); sum.className = 'sumline';
+  sum.textContent = `Found ${p.trips.length} ${p.trips.length === 1 ? 'trip' : 'trips'}${p.home ? ' · home base ' + short(AP[p.home]) : ''}`;
+  imp.prev.append(sum);
+  if (p.bad.length) { const b = document.createElement('div'); b.className = 'bad'; b.textContent = `Couldn’t match: ${p.bad.slice(0, 8).join(', ')}${p.bad.length > 8 ? '…' : ''}. Those stops will be left blank so you can pick them from the list.`; imp.prev.append(b); }
+  const ol = document.createElement('ol');
+  p.trips.slice(0, 40).forEach((t) => {
+    const li = document.createElement('li');
+    const names = t.stops.map((c) => (c && AP[c] ? short(AP[c]) : '?'));
+    li.textContent = [h && AP[h] ? short(AP[h]) : 'Home', ...names, ...(t.back ? [h && AP[h] ? short(AP[h]) : 'Home'] : [])].join(' → ') + (t.tag ? ` · ${t.tag === 'work' ? 'Work' : 'Personal'}` : '') + (t.mode === 'drive' ? ' · Drove' : '');
+    if (t.stops.includes('')) li.className = 'bad';
+    ol.append(li);
+  });
+  if (p.trips.length > 40) { const li = document.createElement('li'); li.textContent = `…and ${p.trips.length - 40} more`; ol.append(li); }
+  imp.prev.append(ol);
+}
+let impT; imp.text.addEventListener('input', () => { clearTimeout(impT); impT = setTimeout(showPreview, 250); });
+document.getElementById('impFile').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try {
+    if (/\.xlsx?$/i.test(f.name)) {
+      if (!window.XLSX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = rej; document.head.append(s); });
+      const wb = XLSX.read(await f.arrayBuffer(), {type: 'array'});
+      imp.text.value = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], {FS: '\t', blankrows: false});
+    } else imp.text.value = await f.text();
+    showPreview();
+  } catch (err) { imp.prev.textContent = 'Couldn’t read that file. Try saving it as CSV, or copy and paste the rows.'; }
+});
+document.getElementById('impGo').onclick = () => {
+  const p = imp.parsed; if (!p) return;
+  const wasEx = imp.wasExample;
+  const replace = document.querySelector('input[name=impMode]:checked').value === 'replace' || wasEx;
+  S.example = false; imp.wasExample = false;
+  if (p.home && (replace || p.homeExplicit || !S.home)) { S.home = p.home; const hi = document.getElementById('home'); if (hi) hi.value = `${AP[p.home].city} (${p.home})`; }
+  const clean = S.trips.filter((t) => t.stops.some(Boolean));
+  S.trips = replace ? p.trips : clean.concat(p.trips);
+  renderTrips(); update();
+  imp.text.value = ''; imp.prev.replaceChildren(); imp.go.disabled = true; document.getElementById('impFile').value = '';
+  const pv = document.createElement('div'); pv.className = 'sumline'; pv.textContent = `Imported ${p.trips.length} ${p.trips.length === 1 ? 'trip' : 'trips'}.${p.bad.length ? ' Fill in any blank stops below.' : ''}`; imp.prev.append(pv);
+  document.getElementById('importBox').open = false;
+  const first = tripsEl.querySelector('.combo input:placeholder-shown'); (first ? first.closest('.trip') : tripsEl).scrollIntoView({block: 'start'});
+};
+document.getElementById('impTpl').onclick = () => {
+  const csv = 'Home,Stops,Type,Mode,Back home\nSAN,LAS,Work,Flew,Yes\n,JFK,Work,Flew,Yes\n,SYD > LAX,Personal,Flew,Yes\n,SNA,Work,Drove,Yes\n,Honolulu,Personal,Flew,Yes\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'travel-wrapped-template.csv'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  if (!imp.text.value.trim()) { imp.text.value = csv.trim(); showPreview(); }
+};
+document.getElementById('impCopy').onclick = async (e) => {
+  const b = e.currentTarget, t = promptText();
+  document.getElementById('impPrompt').textContent = t;
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied ✓'; } catch (err) { document.querySelector('.imp-prompt').open = true; b.textContent = 'Copy it from below'; }
+  setTimeout(() => { b.textContent = 'Copy email prompt'; }, 2500);
+};
+
 /* ---------- wiring ---------- */
 const nameEl = document.getElementById('name'), yearEl = document.getElementById('year');
 nameEl.value = S.name || ''; yearEl.value = S.year || new Date().getFullYear();
 nameEl.addEventListener('input', () => { S.name = nameEl.value; update(); });
-yearEl.addEventListener('input', () => { S.year = +yearEl.value || ''; update(); });
+yearEl.addEventListener('input', () => { S.year = +yearEl.value || ''; document.getElementById('impPrompt').textContent = promptText(); update(); });
 combo(document.getElementById('homeCombo'), 'home', () => S.home, (c) => { S.home = c; renderTrips(); update(); }, 'Search a city or airport');
 document.getElementById('addTrip').onclick = () => { S.trips.push({tag: '', mode: 'fly', stops: [''], back: true}); renderTrips(); update(); const ins = tripsEl.querySelectorAll('.trip'); const last = ins[ins.length - 1]; last.scrollIntoView({block: 'center'}); last.querySelector('.combo input').focus({preventScroll: true}); };
 const exBar = document.getElementById('exampleBar');
@@ -1036,7 +1428,7 @@ function update() {
   clearTimeout(tmr); tmr = setTimeout(() => renderDeck(compute()), 350);
 }
 renderTrips();
-const markEdited = () => { if (S.example) { S.example = false; } };
+const markEdited = () => { if (S.example) { S.example = false; imp.wasExample = true; } };
 document.getElementById('builder').addEventListener('change', markEdited, true);
 document.getElementById('builder').addEventListener('click', (e) => { if (e.target.closest('button') && e.target.id !== 'clearEx') markEdited(); }, true);
 Promise.all(['400 100px "Archivo Black"', '500 40px "Inter Tight"', '700 40px "Inter Tight"', '800 40px "Inter Tight"'].map((f) => document.fonts.load(f).catch(() => {}))).then(() => update());
